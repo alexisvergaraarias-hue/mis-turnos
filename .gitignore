@@ -1,0 +1,7 @@
+*.jks
+*.keystore
+clave-firma*
+android/out/
+android/unsigned.apk
+android/*.jar
+android/app/build/
