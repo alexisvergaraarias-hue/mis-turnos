@@ -583,8 +583,8 @@ const SONN={'':'Lo de Ajustes',no:'No modificar',normal:'Sonido',vibrar:'Vibraci
 const SONOPT=(v,glob)=>(glob?['no','normal','vibrar','silencio']:['','no','normal','vibrar','silencio']).map(k=>`<option value="${k}" ${String(v??(glob?'no':''))===k?'selected':''}>${SONN[k]}</option>`).join('');
 let _rj='';function ringSched(){try{if(!(window.Android&&Android.ringSched))return;const L=[],c=S.cfg.son||{},nw=Date.now(),end=nw+40*864e5;
   if(c.on){const ev=[];Object.keys(S.days).sort().forEach(k=>(S.days[k].s||[]).forEach(id=>{const s=sh(id),t=s&&times(k,s);if(!t)return;
-      const mi=(s.sIni||c.ini),mf=(s.sFin||c.fin);ev.push([t[0].getTime(),SONM[mi],'i'],[t[1].getTime(),SONM[mf],'f'])}));
-    ev.sort((a,b)=>a[0]-b[0]);ev.forEach((e,i)=>{if(e[1]==null||e[0]<=nw||e[0]>end)return;
+      const mi=(s.sIni||c.ini),mf=(s.sFin||c.fin);ev.push([t[0].getTime(),SONM[mi],'i',t[1].getTime()],[t[1].getTime(),SONM[mf],'f'])}));
+    ev.sort((a,b)=>a[0]-b[0]);ev.forEach((e,i)=>{if(e[1]==null||e[0]>end)return;if(e[0]<=nw&&!(e[2]==='i'&&e[3]>nw))return;
       if(e[2]==='f'&&ev[i+1]&&ev[i+1][2]==='i'&&ev[i+1][0]-e[0]<=60000)return;if(e[2]==='i'&&ev[i-1]&&ev[i-1][2]==='f'&&e[0]-ev[i-1][0]<=60000&&ev[i-1][1]!=null)return;L.push({t:e[0],m:e[1]})})}
   const j=JSON.stringify(L.slice(0,60));if(j!==_rj){_rj=j;Android.ringSched(j)}}catch(e){}}
 /* ---------- ficha del día (sin modo activo) ---------- */
@@ -662,7 +662,9 @@ function openCfg(){
     <div class="two"><label class="f"><span>Horas al año (convenio)</span><input type="number" id="cT" inputmode="decimal" min="0" value="${+c.target||''}" placeholder="Ej.: 1744"></label><label class="f"><span>Días de vacaciones</span><input type="number" id="cV" inputmode="numeric" min="0" value="${+c.vac||''}" placeholder="Ej.: 30"></label></div>
     <div class="f"><span>Turnos que cuentan como vacaciones</span><div class="icg">${S.shifts.map(s=>`<label class="vchk"><input type="checkbox" value="${esc(s.id)}" ${c.vacIds.includes(s.id)?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div></div></details>
    <details class="cs"><summary><b>Nómina</b><small>${c.nom?eur(+c.nom.base)+' base · IRPF '+c.nom.irpf+' %':'Sin configurar'}</small></summary><div class="cb">
-    <p class="muted" style="margin-top:0">Datos de la nómina de noviembre de 2026. Cámbialos cuando cambie tu nómina. Las noches, los días FS y los festivos los cuenta la app con tus turnos.</p>
+    <p class="muted" style="margin-top:0">Pon los datos a mano o impórtalos de una nómina en PDF. Las noches, los días FS y los festivos los cuenta la app con tus turnos.</p>
+    <div class="ib" style="margin-bottom:8px"><label class="btn alt" style="cursor:pointer">📄 Importar nómina (PDF)<input type="file" id="nPdf" accept="application/pdf,.pdf" hidden></label></div>
+    <div id="nImp" class="muted" style="margin-bottom:8px"></div>
     <div class="nomg"><label class="f"><span>Salario base</span><input type="number" class="nomI" data-k="base" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).base||0}"></label><label class="f" style="grid-column:1/-1"><span>Fecha de antigüedad (alta en la empresa)</span><input type="date" id="nAlta" value="${(c.nom||{}).alta||''}"></label><label class="f"><span>Antigüedad: € por cada tramo</span><input type="number" class="nomI" data-k="ant" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).ant||0}"></label><label class="f"><span>Años de cada tramo</span><select id="nPer">${[2,3,4,5].map(v=>`<option value="${v}" ${(+(c.nom||{}).per||3)===v?'selected':''}>${v===3?'3 (trienio)':v===5?'5 (quinquenio)':v===4?'4 (cuatrienio)':'2 (bienio)'}</option>`).join('')}</select></label><p class="muted" style="grid-column:1/-1;margin:0" id="nAntI"></p><label class="f"><span>Plus convenio</span><input type="number" class="nomI" data-k="conv" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).conv||0}"></label><label class="f"><span>Ayuda comida (en especie)</span><input type="number" class="nomI" data-k="com" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).com||0}"></label><label class="f"><span>Seguro de vida (en especie)</span><input type="number" class="nomI" data-k="seg" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).seg||0}"></label><label class="f"><span>Plus nocturno por noche</span><input type="number" class="nomI" data-k="pnoc" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).pnoc||0}"></label><label class="f"><span>Plus día FS (fin de semana)</span><input type="number" class="nomI" data-k="pfs" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).pfs||0}"></label><label class="f"><span>Plus por festivo trabajado</span><input type="number" class="nomI" data-k="pfes" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).pfes||0}"></label><label class="f"><span>Prorrata pagas extra (cotiza)</span><input type="number" class="nomI" data-k="prorr" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).prorr||0}"></label><label class="f"><span>Ingreso a cuenta IRPF</span><input type="number" class="nomI" data-k="ica" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).ica||0}"></label><label class="f"><span>Contingencias comunes %</span><input type="number" class="nomI" data-k="cc" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).cc||0}"></label><label class="f"><span>Desempleo %</span><input type="number" class="nomI" data-k="des" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).des||0}"></label><label class="f"><span>Formación profesional %</span><input type="number" class="nomI" data-k="fp" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).fp||0}"></label><label class="f"><span>Retención IRPF %</span><input type="number" class="nomI" data-k="irpf" inputmode="decimal" step="0.01" min="0" value="${+(c.nom||{}).irpf||0}"></label></div></div></details>
    <details class="cs"><summary><b>Importar desde Excel</b><small>${c.xname?esc(c.xname):'Cuadrante .xlsx'}</small></summary><div class="cb">
     <p class="muted" style="margin-top:0">Lee la hoja «CUADRANTE», te pregunta quién eres y pone tus turnos en el calendario.</p>
@@ -690,6 +692,17 @@ function openCfg(){
   if($('upChk')){const show=()=>{if(UPD.v&&vNew(UPD.v)){$('upMsg').innerHTML=`Hay una versión nueva: <b>${esc(UPD.v)}</b> (tienes la ${esc(__APPV.name)}).${UPD.notes?'<br>'+esc(UPD.notes):''}`;$('upGo').hidden=false}else if(UPD.v){$('upMsg').textContent='Ya tienes la última versión ('+__APPV.name+').';$('upGo').hidden=true}};show();
     $('upChk').onclick=()=>{$('upMsg').textContent='Buscando…';setTimeout(()=>{if(!updCheck())$('upMsg').textContent='No he podido conectar con GitHub. Prueba con internet.';else show()},30)};
     $('upGo').onclick=()=>{$('upGo').disabled=true;$('upMsg').textContent='Descargando…';window.__upd=(st,p)=>{const m=$('upMsg');if(!m)return;if(st==='dl')m.textContent='Descargando… '+p+' %';else if(st==='ok')m.textContent='Descargado. Pulsa «Instalar» en la ventana de Android.';else if(st==='perm'){m.textContent='Activa «Permitir de esta fuente» para Mis turnos, vuelve y pulsa otra vez «Descargar e instalar».';$('upGo').disabled=false}else{m.textContent='No se ha podido descargar. Prueba otra vez.';$('upGo').disabled=false}};Android.update(UPD.url)}}
+  if($('nPdf'))$('nPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const box=$('nImp');box.textContent='Leyendo la nómina…';
+    try{const o=await importNomina(f),N={base:'Salario base',ant:'Antigüedad',conv:'Plus convenio',com:'Ayuda comida',seg:'Seguro de vida',pnoc:'Plus nocturno por noche',pfs:'Plus día FS',pfes:'Plus festivo',prorr:'Prorrata',ica:'Ingreso a cuenta',cc:'Cont. comunes %',des:'Desempleo %',fp:'Formación %',irpf:'IRPF %'},out=[],warn=[];
+      const per=+$('nPer').value||3;if(o.alta){$('nAlta').value=o.alta;out.push('Fecha de antigüedad: '+kd(o.alta).toLocaleDateString('es-ES'))}
+      if(o.ant!=null&&o.alta&&o._y!=null){const t=antTram(o.alta,per,o._y,o._m);if(t>0)o.ant=Math.round(o.ant/t*100)/100}
+      if(o._nocTot!=null){let n=0;if(o._y!=null){const nd=new Date(o._y,o._m+1,0).getDate();for(let d=1;d<=nd;d++)if(mySlotDay(K(o._y,o._m,d))==='Noche')n++}
+        if(n)o.pnoc=Math.round(o._nocTot/n*100)/100;else warn.push('Plus nocturno: la nómina pone '+eur(o._nocTot)+', pero no tienes noches en ese mes en el calendario. Pon a mano cuánto pagan por noche.')}
+      Object.keys(N).forEach(k=>{if(o[k]==null)return;const i=document.querySelector('.nomI[data-k='+k+']');if(i){i.value=o[k];out.push(N[k]+': '+String(o[k]).replace('.',','))}});
+      if(!out.length){box.textContent='No he encontrado datos en este PDF. ¿Es una nómina con texto (no una foto escaneada)?';return}
+      try{antI()}catch(_){}
+      box.innerHTML=`<b>Importado${o._y!=null?' (nómina de '+MES[o._m]+' de '+o._y+')':''}:</b><br>${out.map(esc).join('<br>')}${warn.length?'<br><b>⚠ '+warn.map(esc).join('<br>⚠ ')+'</b>':''}<br>Revísalo y pulsa <b>Guardar</b>.`}
+    catch(err){box.textContent='No he podido leer el PDF. Prueba con la nómina original en PDF.'}};
   if($('sDndB'))$('sDndB').onclick=()=>{try{Android.dndAsk()}catch(e){}};
   $('bkOut').onclick=bkOutFn;$('bkIn').onchange=bkInFn;
   $('cGall').onclick=async()=>{if(gBusy){$('cGst').textContent='Ya hay un envío en marcha…';return}const g0=S.cfg.gcal,n0=S.cfg.gcalN;if(gcal){S.cfg.gcal=gcal;S.cfg.gcalN=gcalN}
@@ -950,6 +963,37 @@ function nomMonth(y,m,f,t){const n=S.cfg.nom||{},r2=x=>Math.round(x*100)/100;let
   const tdev=r2(dev.reduce((a,x)=>a+x[1],0)),esp=r2((+n.com||0)+(+n.seg||0)),bc=r2(tdev+(+n.prorr||0)),birpf=r2(tdev-esp);
   const ded=[['Descuento conceptos en especie',esp],['Contingencias comunes '+n.cc+' %',r2(bc*(+n.cc||0)/100)],['Desempleo '+n.des+' %',r2(bc*(+n.des||0)/100)],['Formación profesional '+n.fp+' %',r2(bc*(+n.fp||0)/100)],['IRPF '+n.irpf+' %',r2(birpf*(+n.irpf||0)/100)],['Ingreso a cuenta IRPF',r2(+n.ica||0)]];
   const tded=r2(ded.reduce((a,x)=>a+x[1],0));return{dev,ded,tdev,tded,neto:r2(tdev-tded),noc,fs,fes}}
+function nomLines(items){const rows=[];items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,its:[]};rows.push(r)}r.its.push({x,s:it.str})});
+  rows.sort((a,b)=>b.y-a.y);return rows.map(r=>r.its.sort((a,b)=>a.x-b.x).map(i=>i.s.trim()).join('  '))}
+function parseNomina(L){const num=s=>+s.replace(/\./g,'').replace(',','.'),nums=l=>(l.match(/\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g)||[]).map(num);
+  const o={},line=re=>L.find(l=>re.test(l)),last=re=>{const l=line(re);if(!l)return null;const n=nums(l);return n.length?n[n.length-1]:null};
+  const set=(k,v)=>{if(v!=null&&isFinite(v))o[k]=Math.round(v*100)/100};
+  set('base',last(/salario\s+base/i));set('ant',last(/^\s*\d{3,4}\s+antig/i));set('conv',last(/plus\s+convenio/i));
+  set('com',last(/ayuda\s+comida/i));set('seg',last(/seguro\s+de\s+vida/i));
+  const fs=line(/d[ií]a\s+fs/i);if(fs){const n=nums(fs);if(n.length>=2&&n[0]>0)set('pfs',n[n.length-1]/n[0]);else if(n.length===1)o._fsTot=n[0]}
+  const nc=last(/nocturn/i);if(nc!=null)o._nocTot=nc;
+  const fe=line(/festiv/i);if(fe){const n=nums(fe);if(n.length>=2&&n[0]>0)set('pfes',n[n.length-1]/n[0])}
+  const pct=re=>{const l=line(re);if(!l)return null;const m=l.match(/(\d{1,2},\d{2})\s*%/);return m?num(m[1]):null};
+  set('cc',pct(/cont\.?\s*comunes|contingencias\s+comunes/i));set('des',pct(/trab\.?\s*desempleo|^\S*\s*desempleo.*%/i));set('fp',pct(/formac/i));
+  const ret=last(/retenci[oó]n.*irpf/i);set('ica',last(/ingreso\s+a\s+cuenta/i));
+  // % IRPF: par (p,b) en la línea de cifras tras la cabecera con p*b/100 = retención
+  const hi=L.findIndex(l=>/%\s*IRPF/i.test(l)&&/base\s+irpf/i.test(l));
+  if(hi>=0&&ret!=null){for(const l of L.slice(hi,hi+3)){const n=nums(l);for(const p of n)for(const b of n)if(p<60&&b>p&&Math.abs(p*b/100-ret)<0.6){set('irpf',p);break}if(o.irpf!=null)break}}
+  // prorrata: a + b = c en la línea de bases
+  const pi=L.findIndex(l=>/prorrata/i.test(l));
+  if(pi>=0){for(const l of L.slice(pi,pi+3)){const n=nums(l);for(let i=0;i+2<n.length;i++)if(Math.abs(n[i]+n[i+1]-n[i+2])<0.02){set('prorr',n[i+1]);break}if(o.prorr!=null)break}}
+  // fecha de antigüedad y periodo
+  const ai=L.findIndex(l=>/antig[üu]edad/i.test(l)&&/alta/i.test(l));
+  if(ai>=0){for(const l of L.slice(ai,ai+3)){const d=l.match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/g);if(d&&d.length){const s=d[d.length>1?1:0].split(/[.\/-]/);o.alta=`${s[2]}-${s[1]}-${s[0]}`;break}}}
+  const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const pl=line(/periodo|devengado|del\s+\d{1,2}\s+al/i)&&L.find(l=>new RegExp('('+MS.join('|')+')\\s+(\\d{4})','i').test(l));
+  if(pl){const m=pl.match(new RegExp('('+MS.join('|')+')\\s+(\\d{4})','i'));o._y=+m[2];o._m=MS.indexOf(m[1].toLowerCase())}
+  const net=line(/total\s+transferencia|l[ií]quido\s+a\s+percibir/i);
+  return o}
+function loadPDF(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((res,rej)=>{const sc=document.createElement('script'),b=window.Android?'':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  sc.src=b+'pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';res(pdfjsLib)};sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)})}
+async function importNomina(f){const P=await loadPDF(),d=await P.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let L=[];
+  for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i);L=L.concat(nomLines((await pg.getTextContent()).items))}return parseNomina(L)}
 function antTram(a,pe,y,m){const d=kd(a);if(!d||isNaN(d))return 0;let n=(y-d.getFullYear())*12+(m-d.getMonth());if(n<1)return 0;return Math.floor((n-1)/12/pe)}
 function antNext(a,pe,t){const d=kd(a),x=new Date(d.getFullYear()+pe*(t+1),d.getMonth(),d.getDate());return d.getDate()+' de '+MES[x.getMonth()]+' de '+x.getFullYear()+' (se cobra desde el mes siguiente)'}
 function renderNom(f,t,l){const ms=[];let d0=kd(f);d0=new Date(d0.getFullYear(),d0.getMonth(),1);const e=kd(t);while(d0<=e){ms.push([d0.getFullYear(),d0.getMonth()]);d0=new Date(d0.getFullYear(),d0.getMonth()+1,1)}
