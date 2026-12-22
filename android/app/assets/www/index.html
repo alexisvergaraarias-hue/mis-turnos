@@ -141,7 +141,7 @@ body{padding-bottom:var(--dockH,150px)!important}
 .grid.cmp .cell .nbox{font-size:10.5px}.grid.cmp2 .cell .nbox{font-size:9.5px;padding:1px 2px}
 body.fz .seg{font-size:calc(clamp(12px,3.6vw,17px)*var(--fz))}body.fz .grid.cmp .seg{font-size:calc(clamp(11px,3.3vw,15px)*var(--fz))}body.fz .grid.cmp2 .seg{font-size:calc(12px*var(--fz))}body.fz .seg.lg{font-size:clamp(10px,3.2vw,16px)!important}
 body.fz .cell .nbox{font-size:calc(11px*var(--fz))}body.fz .grid.cmp2 .cell .nbox{font-size:calc(9.5px*var(--fz))}
-body.nite .cell .nbox{background:rgba(255,255,255,.2);color:#f1f4f6}body.nite .wxs{background:rgba(20,24,28,.85);color:#eef1f3}
+body.nite .cell .nbox,.cell.dkc .nbox{background:rgba(255,255,255,.2);color:#f1f4f6}body.nite .wxs{background:rgba(20,24,28,.85);color:#eef1f3}
 .cell>.ti{position:absolute;z-index:1;pointer-events:none}.cell>.ti[hidden]{display:none}
 .scp{position:absolute;left:2px;right:2px;bottom:2px;display:flex;gap:2px;z-index:2;pointer-events:none}.scp i{flex:1;min-width:0;height:15px;border-radius:5px;color:#fff;font:700 10px/15px Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.2px}.scp i.h{background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--h);color:var(--h);font-size:12px}
 .cell.fest:not(.hasn) .seg.ic:first-of-type{padding-top:22px}.grid.tight .cell.sc .seg:last-of-type{padding-bottom:16px}.cell.sc.two .seg:last-of-type{padding-bottom:14px}.cell.sc .nbox{margin-bottom:19px}.cell.sc.wxc .scp{bottom:19px}.cell.sc.m-e .scp{right:27px}.cell.past .scp{opacity:.6}
@@ -365,7 +365,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:35,name:"4.4"};</script>
+<script>window.__APPV={code:36,name:"4.5"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -497,6 +497,7 @@ function themeCss(i){const t=THEMES[i];if(!t||!i)return'';const[nm,f,fh,bar,bi,b
   header{background:${bar};color:${bi}} header h1,header small,#cfgBtn{color:${bi}!important} .tabs button{color:${bi}} .tabs button[aria-selected=true]{border-color:${tab}}
   .logo{background:${bi}} .logo i{background:${acc}} .logo i:nth-child(2n){background:${mut}}
   .grid{gap:${gap}px;background:${cellbg};border:${gap>=3?'0':'2px solid '+line};border-radius:${rad}px;overflow:hidden}
+  ${f==='Archivo Black'?'.grid .seg.lg{font-size:clamp(9px,2.7vw,13px)!important}':''}
   .cell{border-radius:${gap>=3?rad:0}px} .cell.fest .n{background:${acc};color:#fff!important} .cell.fest{box-shadow:inset 0 0 0 2px ${acc}}
   .dock{background:${panel};border-top-color:${line}} .acts button{color:${ink}} .acts button.on{color:${tab};box-shadow:inset 0 3px 0 ${tab}}
   .pal button{border-radius:${Math.max(4,rad)}px} .sh{background:${bar};color:${bi}} .sh .x{color:${bi}} .btn{background:${bar};color:${bi}} .btn.alt{background:var(--bg);color:var(--ink)} .foot button.p{background:${bar};color:${bi}}
@@ -514,7 +515,7 @@ const nf=s=>{if(!NIGHT)return s.fg;const[h,q]=hsl(s.bg);return `hsl(${h} ${Math.
 const cs=s=>`background:${esc(nb(s))};color:${esc(nf(s))}`;
 const nightTick=()=>{if($('ov').hidden&&(nightOn()&&!isDk(+S.cfg.theme||0))!==NIGHT)applyTheme()};
 function applyTheme(i){const au=i==null;i=i??(+S.cfg.theme||0);NIGHT=au&&nightOn()&&!isDk(i);if(NIGHT)i=1;document.body.classList.toggle('nite',NIGHT);{const t=hx6(THEMES[i][13]),q=j=>parseInt(t.slice(j,j+2),16);document.documentElement.style.setProperty('--tealInk',(.299*q(0)+.587*q(2)+.114*q(4))/255>.58?'#111':'#fff')}let st=document.getElementById('thCss');if(!st){st=document.createElement('style');st.id='thCss';document.body.appendChild(st)}
-  st.textContent=themeCss(i);setTimeout(()=>{try{render()}catch(e){}},0);if(i)themeFonts(i);try{if(window.Android&&Android.bar){const t=THEMES[i];if(t){const dk=parseInt(t[6].slice(1,3),16)<128;Android.bar(t[3],t[6],dk?0:0x10)}else nativeBars()}}catch(e){}}
+  st.textContent=themeCss(i);setTimeout(()=>{try{render()}catch(e){}},0);if(i)themeFonts(i);try{if(window.Android&&Android.bar){const t=THEMES[i];if(t){const dk=parseInt(t[6].slice(1,3),16)<128;Android.bar('#'+hx6(t[3]),'#'+hx6(t[6]),dk?0:0x10)}else nativeBars()}}catch(e){}}
 function themeShiftColors(i){const t=THEMES[i];S.shifts.forEach(s=>{const k=THMAP[s.id];if(!k)return;
   if(!i){const d=DEF.find(x=>x.id===s.id)||(s.id.startsWith('x_')&&XDEF[s.id.slice(2)]?{bg:XDEF[s.id.slice(2)][2],fg:XDEF[s.id.slice(2)][3]}:null)||DEF.find(x=>x.id===k);if(d){s.bg=d.bg;s.fg=d.fg}return}
   const c=t[14][k]||t[14][k==='fstr'?'tr':k];if(c){s.bg=c[0];s.fg=c[1]}})}
@@ -526,7 +527,7 @@ const icHt=(k,st,bg)=>!k||st==='no'?'':`<span class="ti ti-${{degra:'d',origami:
 const slotIc=s=>icHt(slotK(s),icSty(),NIGHT?'#26292e':s.bg);
 function segs(k){const d=S.days[k];if(!d||!d.s||!d.s.length)return'';return d.s.map(id=>{const s=sh(id);if(!s)return'';const ti=slotIc(s);return `<div class="seg${ti?' ic':''}${s.abbr.split(/\s/).some(w=>w.length>5)?' lg':''}" style="${cs(s)}">${ti}<span>${esc(s.abbr)}</span></div>`}).join('')}
 function renderMonth(){scRead();const fz=+S.cfg.fs||1;document.body.classList.toggle('fz',fz!==1);document.documentElement.style.setProperty('--fz',fz);
-  $('mTitle').textContent=MES[V.m]+' '+V.y;setHdr(MES[V.m],V.y);try{document.querySelector('.tabs [data-tab=mes]').textContent=MES[V.m].replace(/^./,c=>c.toUpperCase());document.querySelector('.tabs [data-tab=anio]').textContent=V.y}catch(e){}
+  $('mTitle').textContent=MES[V.m]+' '+V.y;setHdr(MES[V.m],V.y);
   const f=new Date(V.y,V.m,1),off=(f.getDay()+6)%7,start=new Date(V.y,V.m,1-off);
   const last=new Date(V.y,V.m+1,0).getDate(),weeks=Math.ceil((off+last)/7);
   let h='';
@@ -535,7 +536,7 @@ function renderMonth(){scRead();const fz=+S.cfg.fs||1;document.body.classList.to
     const ntH=(wm==='a'?`<i class="wxa">${WXI[wk]}</i>`:'')+esc(ics_);
     const wxH=wm==='c'?`<span class="wxs">${WXI[wk]}<b>${w[1]}°</b><i>${w[2]}°</i></span>`:wm==='d'?`<span class="wxd">${WXI[wk]}</span>`:wm==='e'?`<span class="wxe">${WXI[wk]}</span>`:'';
     const ss_=(dd.s||[]).map(sh).filter(Boolean),cbg=dd.note&&ss_.length?(ss_.length>1?`linear-gradient(${nb(ss_[0])} 50%,${nb(ss_[1])} 50%)`:nb(ss_[0])):'';
-    const scP=scPill(k);h+=`<div class="cell${scP?' sc':''}${dd.note||ntH?' hasn':''}${dd.note?' wn':''}${V.sel&&k>=V.sel[0]&&k<=V.sel[1]?' sel':''}${wm==='c'?' wxc':wm==='e'?' m-e':wm==='d'?' m-d':''}${(dd.s||[]).length>1?' two':''}${hn?' fest':''}${d.getMonth()!==V.m?' out':''}${k===TODAY?' hoy':''}${S.cfg.past!==false&&k<TODAY&&d.getMonth()===V.m?' past':''}" data-k="${k}"${cbg?` style="background:${esc(cbg)}"`:''} role="button" aria-label="${d.getDate()} ${MES[d.getMonth()]}${hn?', festivo: '+esc(hn):''}"${hn?` title="${esc(hn)}"`:''}><span class="n"${!hn&&(dd.note||!ntH)&&(dd.s||[]).length&&sh(dd.s[0])?` style="color:${esc(nf(sh(dd.s[0])))}"`:''}>${d.getDate()}</span>${ntH?`<span class="nt" aria-hidden="true">${ntH}</span>`:''}${dd.note?`<span class="nbox"><span class="nx">${esc(dd.note)}</span></span>${(()=>{const q=ss_.find(x=>slotK(x));return q?slotIc(q).replace('<span ','<span hidden '):''})()}`:segs(k)}${wxH}${scP}</div>`}
+    const scP=scPill(k);h+=`<div class="cell${scP?' sc':''}${dd.note||ntH?' hasn':''}${dd.note?' wn':''}${dd.note&&ss_.length&&lum(rgb(ss_[0].bg))<.12?' dkc':''}${V.sel&&k>=V.sel[0]&&k<=V.sel[1]?' sel':''}${wm==='c'?' wxc':wm==='e'?' m-e':wm==='d'?' m-d':''}${(dd.s||[]).length>1?' two':''}${hn?' fest':''}${d.getMonth()!==V.m?' out':''}${k===TODAY?' hoy':''}${S.cfg.past!==false&&k<TODAY&&d.getMonth()===V.m?' past':''}" data-k="${k}"${cbg?` style="background:${esc(cbg)}"`:''} role="button" aria-label="${d.getDate()} ${MES[d.getMonth()]}${hn?', festivo: '+esc(hn):''}"${hn?` title="${esc(hn)}"`:''}><span class="n"${!hn&&(dd.note||!ntH)&&(dd.s||[]).length&&sh(dd.s[0])?` style="color:${esc(nf(sh(dd.s[0])))}"`:''}>${d.getDate()}</span>${ntH?`<span class="nt" aria-hidden="true">${ntH}</span>`:''}${dd.note?`<span class="nbox"><span class="nx">${esc(dd.note)}</span></span>${(()=>{const q=ss_.find(x=>slotK(x));return q?slotIc(q).replace('<span ','<span hidden '):''})()}`:segs(k)}${wxH}${scP}</div>`}
   $('ccHint').hidden=!!S.cfg.cc;requestAnimationFrame(fitMonth);
   $('grid').innerHTML=h;
   $('modeHint').textContent=(V.mode==='pintar'?'Modo pintar: elige un turno abajo y toca los días. Activa «2º turno» para poner dos turnos el mismo día.':'Modo editar: toca un día para ver sus turnos, añadir una nota o enviarlo a Google Calendar.')+' Desliza a los lados para cambiar de mes.';
