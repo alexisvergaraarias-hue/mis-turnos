@@ -24,6 +24,6 @@ rep("renderPal();render();wxLoad();", extra+"renderPal();render();nativeSched();
 rep("function save(mk){\n  try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}","function save(mk){\n  try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}\n  setTimeout(()=>{try{nativeSched()}catch(e){}},300);")
 # textos de ajustes en Android
 rep("Aviso en el móvil antes de cada turno</span>","Aviso en el móvil antes de cada turno</span>${window.Android?'<small class=\"muted\" style=\"display:block\">En la app del móvil el aviso lo da el propio teléfono.</small>':''}")
-s=s.replace('<script>\n{','<script>window.__APPV={code:33,name:"4.2"};</script>\n<script>\n{',1)
+s=s.replace('<script>\n{','<script>window.__APPV={code:34,name:"4.3"};</script>\n<script>\n{',1)
 open('app/assets/www/index.html','w').write(s)
 print('ok')

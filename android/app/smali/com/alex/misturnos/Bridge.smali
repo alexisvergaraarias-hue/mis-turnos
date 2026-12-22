@@ -455,3 +455,82 @@
     const/4 v0, 0x0
     return v0
 .end method
+
+.method public calAll()Ljava/lang/String;
+    .registers 6
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    sget-object v1, Landroid/provider/CalendarContract$Calendars;->CONTENT_URI:Landroid/net/Uri;
+    const-string v2, "_id,calendar_displayName,account_name,account_type,calendar_access_level,sync_events"
+    const-string v3, "calendar_access_level>=100"
+    const-string v4, "calendar_displayName"
+    invoke-static {v0, v1, v2, v3, v4}, Lcom/alex/misturnos/Cal;->q(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public calEv(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 11
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    :try_start
+    const-string v0, "[0-9,]+"
+    invoke-virtual {p1, v0}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :none
+    sget-object v0, Landroid/provider/CalendarContract$Instances;->CONTENT_URI:Landroid/net/Uri;
+    invoke-virtual {v0}, Landroid/net/Uri;->buildUpon()Landroid/net/Uri$Builder;
+    move-result-object v0
+    invoke-static {p2}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+    move-result-wide v1
+    invoke-static {v0, v1, v2}, Landroid/content/ContentUris;->appendId(Landroid/net/Uri$Builder;J)Landroid/net/Uri$Builder;
+    invoke-static {p3}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+    move-result-wide v1
+    invoke-static {v0, v1, v2}, Landroid/content/ContentUris;->appendId(Landroid/net/Uri$Builder;J)Landroid/net/Uri$Builder;
+    invoke-virtual {v0}, Landroid/net/Uri$Builder;->build()Landroid/net/Uri;
+    move-result-object v1
+    const-string v2, "calendar_id IN ("
+    invoke-virtual {v2, p1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v2
+    const-string v3, ") AND (eventStatus IS NULL OR eventStatus<>2)"
+    invoke-virtual {v2, v3}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    const-string v2, "event_id,calendar_id,title,begin,end,allDay"
+    const-string v4, "begin ASC"
+    invoke-static {v0, v1, v2, v3, v4}, Lcom/alex/misturnos/Cal;->q(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :e
+    :e
+    move-exception v0
+    const-string v0, "ERR:"
+    return-object v0
+    :none
+    const-string v0, "[]"
+    return-object v0
+.end method
+
+.method public calSync(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 7
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    :try_start
+    new-instance v0, Landroid/accounts/Account;
+    invoke-direct {v0, p1, p2}, Landroid/accounts/Account;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v1, Landroid/os/Bundle;
+    invoke-direct {v1}, Landroid/os/Bundle;-><init>()V
+    const/4 v2, 0x1
+    const-string v3, "force"
+    invoke-virtual {v1, v3, v2}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
+    const-string v3, "expedited"
+    invoke-virtual {v1, v3, v2}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
+    const-string v2, "com.android.calendar"
+    invoke-static {v0, v2, v1}, Landroid/content/ContentResolver;->requestSync(Landroid/accounts/Account;Ljava/lang/String;Landroid/os/Bundle;)V
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :e
+    :e
+    return-void
+.end method
