@@ -293,6 +293,7 @@ td.r,th.r{text-align:right}
 
 <style>
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid rgba(0,0,0,.15);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+.dock[hidden]{display:none}
 .pal{display:flex;gap:6px;overflow-x:auto;padding:8px;max-width:900px;margin:auto}
 .pal button{flex:none;min-width:58px;border-radius:8px;font-size:13px;font-weight:600;padding:0 8px;border:3px solid transparent;line-height:1.1;white-space:pre-line}
 .pal button.on{border-color:var(--ink)}
@@ -621,7 +622,7 @@ function noteIcons(){segFit();noteFit();const g=$('grid'),pos=q=>{const t=g.quer
     /* sin icono: la abreviatura del turno */
     x.hidden=false;const h=x.getBoundingClientRect().height;if(hi-lo<h-3){x.hidden=true;return}const r=t?null:(sc?x2||x1:x1||x2),y=r?r.y+(r.z-h)/2:lo+(hi-lo-h)/2;x.style.top=Math.max(lo-1,Math.min(y,hi-h+1))+'px'})}
 function fitMonth(){try{const dk=$('dock').offsetHeight,rows=Math.max(4,Math.round($('grid').children.length/7)),r=document.documentElement.style;
-  r.setProperty('--dockH',(dk+2)+'px');r.setProperty('--rows',rows);document.body.classList.toggle('mesmode',V.tab==='mes');if(V.tab!=='mes')return;
+  r.setProperty('--dockH',dk?(dk+2)+'px':'calc(18px + env(safe-area-inset-bottom))');r.setProperty('--rows',rows);document.body.classList.toggle('mesmode',V.tab==='mes');if(V.tab!=='mes')return;
   const h=$('grid').clientHeight/rows;$('grid').classList.toggle('cmp',h<76);$('grid').classList.toggle('cmp2',h<58);$('grid').classList.toggle('tight',h<112);noteIcons();if(scrollY)scrollTo(0,0)}catch(e){}}
 try{const ro=new ResizeObserver(()=>fitMonth());ro.observe(document.querySelector('header'));ro.observe($('dock'))}catch(e){}
 addEventListener('resize',()=>fitMonth());
@@ -1050,6 +1051,7 @@ function renderYear(){setHdr('Año',V.y);
     for(let d=1;d<=last;d++){const ids=(S.days[K(V.y,m,d)]||{}).s||[];const a=sh(ids[0]),b=sh(ids[1]);let st='';
       if(a&&b)st=`background:linear-gradient(${nb(a)} 60%,${nb(b)} 60%);color:${nf(a)}`;else if(a)st=`background:${nb(a)};color:${nf(a)}`;
       const hn=holName(K(V.y,m,d));c+=`<span style="${esc(st)}${hn?';font-weight:800;box-shadow:inset 0 0 0 2px #e8251a':''}"${hn?` title="${esc(hn)}"`:''}>${hn&&!a?`<b style="color:#e8251a">${d}</b>`:d}</span>`}
+    for(let i=(off+last)%7;i&&i<7;i++)c+='<span class="e"></span>';
     h+=`<div class="mini" data-m="${m}"><h3>${MES[m]}</h3><div class="g">${c}</div></div>`}
   $('ygrid').innerHTML=h;
 }
@@ -1464,7 +1466,7 @@ function welcome(n){const st=`<div class="wst">${[1,2,3].map(i=>`<i class="${i==
   $('wB').onclick=()=>{keep();n===1?end():welcome(n-1)};$('wN').onclick=()=>{keep();n===3?end():welcome(n+1)}}
 {let t=0;const iv=setInterval(()=>{t++;if(!FIRST||S.cfg.wel||Object.keys(S.days).length||t>12){clearInterval(iv);return}if(t<2||(window.claude&&!cloudReady)||!$('ov').hidden)return;clearInterval(iv);welcome(1)},700)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(dk(new Date())!==TODAY&&$('ov').hidden){location.reload();return}nightTick()});setInterval(nightTick,60000);
-function setTab(t){V.tab=t;$('vAg').hidden=t!=='agenda';$('agBtn').classList.toggle('on',t==='agenda');$('agBtn').setAttribute('aria-pressed',t==='agenda');document.body.classList.toggle('mesmode',t==='mes');document.querySelector('header').classList.toggle('onmes',t==='mes');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+function setTab(t){V.tab=t;{const no=t==='anio'||t==='resumen';$('dock').hidden=no;if(no&&V.mode){V.mode='';document.querySelectorAll('.acts [data-mode]').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)});renderPal()}}$('vAg').hidden=t!=='agenda';$('agBtn').classList.toggle('on',t==='agenda');$('agBtn').setAttribute('aria-pressed',t==='agenda');document.body.classList.toggle('mesmode',t==='mes');document.querySelector('header').classList.toggle('onmes',t==='mes');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   $('vMes').hidden=t!=='mes';$('vAnio').hidden=t!=='anio';$('vRes').hidden=t!=='resumen';
   if(t==='resumen'){V.rmo=V.m;V.ry=V.y}render();scrollTo(0,0)}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
