@@ -435,3 +435,23 @@
     :e
     return-void
 .end method
+
+.method public night()Z
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    invoke-virtual {v0}, Lcom/alex/misturnos/MainActivity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    iget v0, v0, Landroid/content/res/Configuration;->uiMode:I
+    and-int/lit8 v0, v0, 0x30
+    const/16 v1, 0x20
+    if-ne v0, v1, :no
+    const/4 v0, 0x1
+    return v0
+    :no
+    const/4 v0, 0x0
+    return v0
+.end method
