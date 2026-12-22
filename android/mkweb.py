@@ -21,9 +21,9 @@ if(window.Android){applyTheme();matchMedia('(prefers-color-scheme: dark)').addEv
 """
 rep("renderPal();render();wxLoad();", extra+"renderPal();render();nativeSched();wxLoad();")
 # reprogramar avisos tras cada guardado
-rep("function save(mk){\n  persist();","function save(mk){\n  persist();\n  clearTimeout(window.__nt);window.__nt=setTimeout(()=>{try{nativeSched()}catch(e){}},300);")
+rep("function save(mk){\n  persist();if(bkHas())","function save(mk){\n  clearTimeout(window.__nt);window.__nt=setTimeout(()=>{try{nativeSched()}catch(e){}},300);\n  persist();if(bkHas())")
 # textos de ajustes en Android
 rep("Aviso en el móvil antes de cada turno</span>","Aviso en el móvil antes de cada turno</span>${window.Android?'<small class=\"muted\" style=\"display:block\">En la app del móvil el aviso lo da el propio teléfono.</small>':''}")
-s=s.replace('<script>\n{','<script>window.__APPV={code:44,name:"4.13"};</script>\n<script>\n{',1)
+s=s.replace('<script>\n{','<script>window.__APPV={code:45,name:"4.14"};</script>\n<script>\n{',1)
 open('app/assets/www/index.html','w').write(s)
 print('ok')

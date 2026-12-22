@@ -121,6 +121,12 @@
     .locals 6
 
     .prologue
+    const/16 v0, 0xb
+    if-ne p1, v0, :bk_no
+    invoke-static {p0, p2, p3}, Lcom/alex/misturnos/Bk;->picked(Lcom/alex/misturnos/MainActivity;ILandroid/content/Intent;)V
+    return-void
+    :bk_no
+
     const/4 v4, -0x1
 
     const/4 v0, 0x1

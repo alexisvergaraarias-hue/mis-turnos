@@ -534,3 +534,96 @@
     :e
     return-void
 .end method
+
+.method public bkSave(Ljava/lang/String;)Z
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    invoke-static {v0, p1}, Lcom/alex/misturnos/Bk;->write(Landroid/content/Context;Ljava/lang/String;)Z
+    move-result v0
+    return v0
+.end method
+
+.method public bkRead()Ljava/lang/String;
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    :try_start
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    invoke-static {v0}, Lcom/alex/misturnos/Bk;->bytes(Landroid/content/Context;)[B
+    move-result-object v0
+    new-instance v1, Ljava/lang/String;
+    const-string v2, "UTF-8"
+    invoke-direct {v1, v0, v2}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :e
+    return-object v1
+    :e
+    move-exception v0
+    const-string v0, ""
+    return-object v0
+.end method
+
+.method public bkPick(Ljava/lang/String;)V
+    .registers 5
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    new-instance v1, Lcom/alex/misturnos/Bk;
+    const/4 v2, 0x0
+    invoke-direct {v1, v0, v2, p1}, Lcom/alex/misturnos/Bk;-><init>(Lcom/alex/misturnos/MainActivity;ILjava/lang/String;)V
+    invoke-virtual {v0, v1}, Lcom/alex/misturnos/MainActivity;->runOnUiThread(Ljava/lang/Runnable;)V
+    return-void
+.end method
+
+.method public bkPut()V
+    .registers 5
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    new-instance v1, Lcom/alex/misturnos/Bk;
+    const/4 v2, 0x1
+    const-string v3, ""
+    invoke-direct {v1, v0, v2, v3}, Lcom/alex/misturnos/Bk;-><init>(Lcom/alex/misturnos/MainActivity;ILjava/lang/String;)V
+    new-instance v2, Ljava/lang/Thread;
+    invoke-direct {v2, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+    invoke-virtual {v2}, Ljava/lang/Thread;->start()V
+    return-void
+.end method
+
+.method public bkUri()Ljava/lang/String;
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    invoke-static {v0}, Lcom/alex/misturnos/Bk;->uri(Landroid/content/Context;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public bkOff()V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    const-string v1, ""
+    invoke-static {v0, v1}, Lcom/alex/misturnos/Bk;->setUri(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public devId()Ljava/lang/String;
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/alex/misturnos/Bridge;->act:Lcom/alex/misturnos/MainActivity;
+    invoke-virtual {v0}, Lcom/alex/misturnos/MainActivity;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    const-string v1, "android_id"
+    invoke-static {v0, v1}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    if-nez v0, :ok
+    const-string v0, ""
+    :ok
+    return-object v0
+.end method

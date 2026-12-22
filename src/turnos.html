@@ -149,7 +149,7 @@ body.fz .cell .nbox{font-size:calc(11px*var(--fz))}body.fz .grid.cmp2 .cell .nbo
 .cell.fest:not(.hasn) .seg.ic:first-of-type{padding-top:22px}.grid.tight .cell.sc .seg:last-of-type{padding-bottom:16px}.cell.sc.two .seg:last-of-type{padding-bottom:14px}.cell.sc .nbs{margin-bottom:19px}.cell.sc.wxc .scp{bottom:19px}.cell.sc.m-e .scp{right:27px}.cell.past .scp{opacity:.6}
 .grid.cmp .scp i{height:12px;font-size:9px;line-height:12px}.grid.cmp .cell.sc .seg:last-of-type{padding-bottom:12px}.grid.cmp .cell.sc .seg .ti{display:none}.grid.cmp .cell.sc .nbs{margin-bottom:15px}.grid.cmp2 .scp i{height:5px;font-size:0}.grid.cmp2 .cell.sc .seg:last-of-type{padding-bottom:5px}.grid.cmp2 .cell.sc .nbs{margin-bottom:8px}
 .sce{display:flex;gap:8px;align-items:baseline;border-left:5px solid var(--c);background:var(--panel);border-radius:8px;padding:7px 9px;margin:4px 0;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}.ag .sce{background:var(--bg)}.sce span{margin-left:auto;font-weight:500;white-space:nowrap;color:var(--mut);font-size:13px}.vr .sce{display:block}.vr .sce span{display:block;margin:2px 0 0}.sch{margin:0 0 4px;font-size:15px;display:flex;gap:7px;align-items:center}.sch::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--c)}
-.scr{border:1px solid var(--mut);border-radius:12px;padding:10px;margin-bottom:10px}.scr .ck{margin:4px 0 8px}.scc{display:flex;gap:8px;margin:4px 0 10px}.scc button{width:32px;height:32px;min-height:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--mut)}.scc button.on{box-shadow:0 0 0 3px var(--ink)}
+.scp i.mc{background:#1a73e8}.scp i.mc.mcn{flex:0 0 17px;margin-left:auto}.scr{border:1px solid var(--mut);border-radius:12px;padding:10px;margin-bottom:10px}.scr .ck{margin:4px 0 8px}.scc{display:flex;gap:8px;margin:4px 0 10px}.scc button{width:32px;height:32px;min-height:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--mut)}.scc button.on{box-shadow:0 0 0 3px var(--ink)}
 .cell.wn .n{font-weight:600}.cell.sel{box-shadow:inset 0 0 0 3px #1565c0!important}
 .rg{display:flex;flex-wrap:wrap;gap:6px}.rg button{min-height:40px;min-width:54px;border-radius:8px;border:1px solid var(--mut);font-weight:600;padding:4px 8px;white-space:pre-line;line-height:1.05}
 .rsec{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:10px 0}.rsec h4{margin:0 0 8px;text-align:center;font-size:13px;letter-spacing:.5px}
@@ -389,8 +389,13 @@ const DEF=[
 ];
 const LK='misturnos_v1';
 let S={shifts:DEF.map(s=>({...s})),days:{}};
-let FIRST=true;try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.shifts){S=r;FIRST=false}}catch(e){}
-const fixCfg=()=>{S.cfg=Object.assign({past:true,fs:1,vib:true,dark:'sys',dk0:'21:00',dk1:'07:00',cc:'cyl',loc:'leon',target:0,vac:0,locals:[],gauto:false,grem:0,theme:0,son:{on:false,ini:'vibrar',fin:'normal'},nom:{base:0,ant:0,conv:0,com:0,seg:0,pnoc:0,pfs:0,pfes:0,cc:4.85,des:1.55,fp:0.10,irpf:0,prorr:0,ica:0},wx:'',wloc:{n:'León',lat:42.5987,lon:-5.5671}},S.cfg||{});S.g=S.g||{};S.dev=S.dev||Math.random().toString(36).slice(2,10);};fixCfg();
+let FIRST=true,RESTO=0;try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.shifts){S=r;FIRST=false}}catch(e){}
+const DEV=(()=>{try{return window.Android&&Android.devId?String(Android.devId()||''):''}catch(e){return''}})();
+/* de otro móvil no valen los calendarios elegidos ni los identificadores de lo ya enviado a Google */
+const otherDev=o=>{if(o.g&&Object.keys(o.g).length)o.adopt=1;o.g={};delete o.gcalU;if(o.cfg){delete o.cfg.gcal;delete o.cfg.gcalN;o.cfg.scal=[];o.cfg.mcal=[];o.cfg.gauto=false}};
+/* app recién instalada: recupera la copia que guarda Android en la cuenta de Google */
+if(FIRST)try{const r=window.Android&&Android.bkRead?JSON.parse(Android.bkRead()||'null'):null;if(r&&Array.isArray(r.shifts)&&r.days){S=r;if(!DEV||r.dev!==DEV)otherDev(S);FIRST=false;RESTO=1}}catch(e){}
+const fixCfg=()=>{S.cfg=Object.assign({past:true,fs:1,vib:true,dark:'sys',dk0:'21:00',dk1:'07:00',cc:'cyl',loc:'leon',target:0,vac:0,locals:[],gauto:false,grem:0,theme:0,son:{on:false,ini:'vibrar',fin:'normal'},nom:{base:0,ant:0,conv:0,com:0,seg:0,pnoc:0,pfs:0,pfes:0,cc:4.85,des:1.55,fp:0.10,irpf:0,prorr:0,ica:0},wx:'',wloc:{n:'León',lat:42.5987,lon:-5.5671}},S.cfg||{});S.g=S.g||{};S.dev=DEV||S.dev||Math.random().toString(36).slice(2,10);};fixCfg();
 const now=new Date();
 const V={tab:'mes',y:now.getFullYear(),m:now.getMonth(),mode:'',brush:'tr',second:false,rm:'mes',ry:now.getFullYear(),rmo:now.getMonth(),nm:'next'};
 const $=i=>document.getElementById(i);
@@ -413,8 +418,22 @@ let db=null,uid=null,cloudReady=false,teamDirty=false;const dirty=new Set();let 
 const DLK='misturnos_dirty';let full=0,natT=null;
 function persist(){try{localStorage.setItem(LK,JSON.stringify(S));full=0;return true}catch(e){if(!full){full=1;toast('No queda espacio para guardar. Quita alguna foto: el último cambio no se ha guardado.')}return false}}
 const keepDirty=()=>{if(!window.claude)return;try{localStorage.setItem(DLK,JSON.stringify({m:[...dirty],c:cfgDirty,t:teamDirty}))}catch(e){}};
+/* copia automática: archivo interno (lo guarda Android) y, si se activa, un archivo en Google Drive */
+let bkT=null,bkBusy=0,bkSent='',bkJ=null;
+const bkHas=()=>!!(window.Android&&Android.bkSave),bkGet=()=>{try{return JSON.parse(localStorage.getItem('mt_bk')||'{}')}catch(e){return{}}},bkSet=o=>{try{localStorage.setItem('mt_bk',JSON.stringify({...bkGet(),...o}))}catch(e){}};
+function bkRun(force){if(!bkHas())return;clearTimeout(bkT);try{if(!force&&!Object.keys(S.days).length)return;/* nunca pisar una copia buena con una vacía */
+  if(bkJ==null)bkJ=Android.bkRead();const j=JSON.stringify(S);if(j!==bkJ){if(!Android.bkSave(j)){if(force)window.__bkw(0);return}bkJ=j;bkSet({d:1})}
+  if(!Android.bkUri()||bkBusy||!(force||bkGet().d))return;bkBusy=Date.now();bkSent=j;Android.bkPut()}catch(e){bkBusy=0}}
+window.__bkw=ok=>{bkBusy=0;if(ok){bkSet({t:Date.now(),e:0,d:bkSent===bkJ?0:1});if(bkSent!==bkJ)bkT=setTimeout(bkRun,5000)}else{const n=(bkGet().e||0)+1;bkSet({e:n,d:1});if(n===3)toast('No se ha podido guardar la copia en Google Drive. Míralo en ⚙ → Copia de seguridad.')}bkUi()};
+window.__bkp=r=>{if(r>0){bkSet({t:0,e:0,d:1});bkUi();bkRun(true)}else if(r<0){const m=$('bkM');if(m)m.textContent='Ese sitio no permite guardar copias automáticas. Elige Google Drive.'}};
+function bkUi(){const b=$('bkA');if(!b)return;const u=Android.bkUri(),g=bkGet(),dr=/com\.google\.android\.apps\.docs/.test(u),dt=g.t?new Date(g.t):null,wh=dt?(dk(dt)===dk(new Date())?'hoy':dt.toLocaleDateString('es-ES'))+' a las '+p2(dt.getHours())+':'+p2(dt.getMinutes()):'';
+  b.innerHTML=u?`<p style="margin:0 0 8px"><b>${g.e?'⚠ La última copia ha fallado':'✓ Copia automática activada'}</b><br>${dr?'En Google Drive, archivo «Mis-turnos-copia.json».':'Ojo: no has elegido Google Drive, está en otro sitio.'}<br>${wh?'Última copia: '+wh+'.':'Todavía no se ha hecho ninguna copia.'}${g.e?' Se vuelve a intentar sola. Si sigue fallando, desactívala y actívala otra vez.':''}</p><div class="btns"><button class="btn" type="button" id="bkNow">Copiar ahora</button><button class="btn alt" type="button" id="bkOff">Desactivar</button></div>`
+   :`<p style="margin:0 0 8px"><b>Copia automática en Google Drive</b><br>Cada vez que cambies algo se guarda sola en tu Drive.</p><button class="btn" type="button" id="bkOn">Activar copia en Google Drive</button><p class="muted">Se abre una ventana para elegir el sitio: toca ☰, elige <b>Drive</b> y pulsa Guardar.</p>`;
+  if($('bkOn'))$('bkOn').onclick=()=>Android.bkPick('Mis-turnos-copia.json');if($('bkNow'))$('bkNow').onclick=()=>{$('bkM').textContent='';$('bkNow').disabled=true;$('bkNow').textContent='Copiando…';bkRun(true)};if($('bkOff'))$('bkOff').onclick=()=>{Android.bkOff();bkSet({t:0,e:0});bkUi()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bkRun()});
+setTimeout(()=>{bkRun();if(RESTO){persist();toast('He recuperado tus turnos de la copia de seguridad.')}},1500);
 function save(mk){
-  persist();
+  persist();if(bkHas()){clearTimeout(bkT);bkT=setTimeout(bkRun,15000)}
   clearTimeout(natT);natT=setTimeout(()=>{try{pushWidget();ringSched()}catch(e){}},400);
   if(mk==='cfg')cfgDirty=true;else if(mk)dirty.add(mk);
   keepDirty();clearTimeout(tmr);tmr=setTimeout(push,600);
@@ -799,7 +818,7 @@ function openView(k){scRead();
   $('vClose').onclick=close;$('vEdit').onclick=()=>{close();openDay(k)};
 }
 /* ---------- ajustes ---------- */
-const CGR=[['Calendario',[['Apariencia','#7a5cd6','<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><path d="M12 21c-2-2 0-4 2-4h3"/>'],['Vista y letra','#2f6fd6','<path d="M5 8V5h14v3M12 5v14M9 19h6"/>'],['Calendarios compartidos','#d6478f','<circle cx="9" cy="9" r="3"/><path d="M3 19c0-3.500 2.700-5.500 6-5.500s6 2 6 5.500M15.500 6.300a3 3 0 0 1 0 5.400M17.500 14c2.200.7 3.500 2.500 3.500 5"/>'],['Festivos','#d6322a','<path d="M5 21V4h13l-3 4 3 4H5"/>'],['El tiempo','#d98200','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>']]],
+const CGR=[['Calendario',[['Apariencia','#7a5cd6','<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><path d="M12 21c-2-2 0-4 2-4h3"/>'],['Vista y letra','#2f6fd6','<path d="M5 8V5h14v3M12 5v14M9 19h6"/>'],['Calendarios compartidos','#d6478f','<circle cx="9" cy="9" r="3"/><path d="M3 19c0-3.500 2.700-5.500 6-5.500s6 2 6 5.500M15.500 6.300a3 3 0 0 1 0 5.400M17.500 14c2.200.7 3.500 2.500 3.500 5"/>'],['Mis citas de Google','#1a73e8','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'],['Festivos','#d6322a','<path d="M5 21V4h13l-3 4 3 4H5"/>'],['El tiempo','#d98200','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>']]],
  ['Dinero y horas',[['Nómina','#0f8f82','<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'],['Saldo anual','#8a5a00','<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>']]],
  ['Avisos y sonido',[['Avisos y Google Calendar','#1a73e8','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],['Sonido en los turnos','#c2417c','<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6"/>']]],
  ['La app',[['Importar desde Excel','#1f8a4c','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>'],['Copia de seguridad','#5a6672','<path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/>'],['Actualizar la app','#2c7a9b','<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4"/>'],['Bienvenida','#9b6a2c','<path d="M12 3l2.600 5.600 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z"/>']]]];
@@ -861,15 +880,20 @@ function openCfg(){
     <p class="muted" style="margin-top:0">Mira aquí el calendario que otra persona comparte contigo en Google Calendar. Solo se lee: la app no cambia nada en él.</p>
     ${window.Android&&Android.calEv?`<div id="scL"></div><div class="btns"><button class="btn" type="button" id="scAdd">Añadir calendario</button><button class="btn alt" type="button" id="scS">Sincronizar ahora</button></div><p class="muted" id="scM" aria-live="polite"></p><div id="scP"></div>
     <p class="muted">Se actualiza solo cuando tu móvil se sincroniza con Google Calendar.</p>`:'<p class="muted">Solo funciona en la app del móvil (APK).</p>'}</div></details>
+   <details class="cs"><summary><b>Mis citas de Google</b><small>${esc((c.mcal||[]).map(x=>x.n).join(', '))||'Desactivado'}</small></summary><div class="cb">
+    <p class="muted" style="margin-top:0">Muestra tus citas de Google Calendar (médicos, cumpleaños…) dentro de cada día. Solo se leen: la app no las cambia. Los turnos que envía la app no se repiten.</p>
+    ${window.Android&&Android.calEv?`<div id="mcL"></div><button class="btn" type="button" id="mcAdd">Elegir calendarios</button><p class="muted" id="mcM" aria-live="polite"></p>
+    <label class="f"><span>En el calendario del mes</span><select id="mcV">${[['txt','Nombre de la cita'],['n','Solo cuántas hay'],['no','Nada (se ven al abrir el día)']].map(([v,n])=>`<option value="${v}" ${(c.mcv||'txt')===v?'selected':''}>${n}</option>`).join('')}</select></label>`:'<p class="muted">Solo funciona en la app del móvil (APK).</p>'}</div></details>
    <details class="cs"><summary><b>Importar desde Excel</b><small>${c.xname?esc(c.xname):'Cuadrante .xlsx'}</small></summary><div class="cb">
     <p class="muted" style="margin-top:0">Lee la hoja «CUADRANTE», te pregunta quién eres y pone tus turnos en el calendario.</p>
     <div class="btns"><button class="btn" id="xOpen" type="button">Importar desde Excel</button>${S.lastImport?'<button class="btn alt" id="xUndo" type="button">Deshacer última importación</button>':''}</div></div></details>
-   <details class="cs"><summary><b>Copia de seguridad</b><small>Guardar o restaurar</small></summary><div class="cb">
+   <details class="cs"><summary><b>Copia de seguridad</b><small>${bkHas()&&Android.bkUri()?'Automática':'Guardar o restaurar'}</small></summary><div class="cb">
+    ${bkHas()?`<div id="bkA"></div><p class="muted" id="bkM" aria-live="polite"></p><p class="muted">Aparte, Android guarda otra copia en tu cuenta de Google si tienes activada la copia de seguridad del móvil.</p><h4 style="margin:12px 0 6px">A mano</h4>`:''}
     <div class="btns"><button class="btn alt" id="bkOut" type="button">Guardar copia (.json)</button><label class="btn alt" style="display:inline-flex;align-items:center">Restaurar copia<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
-    <p class="muted">Guarda todos tus turnos, notas y ajustes en un archivo.</p></div></details>
+    <p class="muted">La copia lleva turnos, notas, fotos, ajustes y los datos de la nómina. Para recuperarla en otro móvil: Restaurar copia y elige el archivo.</p></div></details>
    <details class="cs"><summary><b>Bienvenida</b><small>Los 3 primeros pasos</small></summary><div class="cb"><button class="btn alt" id="wAgain" type="button">Ver la bienvenida otra vez</button><p class="muted">Guarda antes si has cambiado algo en Ajustes.</p></div></details>
   </div><div class="foot"><button id="cCancel">CANCELAR</button><button class="p" id="cOk">GUARDAR</button></div>`);
-  groupCfg();scBind();$('vIc').onclick=e=>{const b=e.target.closest('[data-v]');if(b)$('vIc').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};onClose=()=>applyTheme();$('wAgain').onclick=()=>{applyTheme();welcome(1)};
+  groupCfg();scBind();mcBind();if(bkHas())bkUi();$('vIc').onclick=e=>{const b=e.target.closest('[data-v]');if(b)$('vIc').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};onClose=()=>applyTheme();$('wAgain').onclick=()=>{applyTheme();welcome(1)};
   drawL();let wloc=c.wloc;let gcal=c.gcal,gcalN=c.gcalN;
   if($('cGcB'))$('cGcB').onclick=()=>{let L=[];try{if(!Android.calPerm()){$('cGcL').innerHTML='<p class="muted">Acepta el permiso de Calendario y vuelve a pulsar «Elegir calendario».</p>';return}const raw=Android.calList()||'[]';if(raw.startsWith('ERR')){$('cGcL').innerHTML='<p class="muted">El móvil no deja leer los calendarios: '+esc(raw.slice(4))+'</p>';return}L=JSON.parse(raw)}catch(e){}
     $('cGcL').innerHTML=L.length?L.map((x,i)=>`<button type="button" class="xwho" data-i="${i}"><span><b style="width:auto">${esc(x.name)}</b><br><small style="color:var(--mut)">${esc(x.account)}</small></span></button>`).join(''):'<p class="muted">No he encontrado calendarios en el móvil.</p>';
@@ -915,7 +939,7 @@ function openCfg(){
     const a=Date.now()+36e5,r=String(Android.calPut(String(cal),'Prueba de Mis turnos','Evento de prueba. Puedes borrarlo.',String(a),String(a+18e5),'0')||'');
     $('cGst').textContent=r&&!r.startsWith('ERR')?'✓ Funciona: he creado «Prueba de Mis turnos» para dentro de una hora en '+(gcalN||S.cfg.gcalN||'tu calendario')+'. Míralo en Google Calendar y bórralo desde allí.':'✗ No funciona: '+(r.replace(/^ERR:/,'')||'el móvil no ha devuelto nada')};
   $('xOpen').onclick=openImport;if($('xUndo'))$('xUndo').onclick=undoImport;
-  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.upAuto=$('upAuto')?$('upAuto').checked:c.upAuto;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.fs=+$('vFs').value;c.past=$('vPast').checked;c.icst=$('vIc').querySelector('.on').dataset.v;if($('scL')){c.scal=SCD.map(x=>({...x,n:String(x.n||'').trim()||'Calendario'}));SCR=null;SCJ='';SCEV={};setTimeout(()=>scSync(true),200)}c.vib=$('vVib').checked;c.dark=fo==='auto'?$('vDk').value:fo;c.thn=thn;c.thc=$('cThC').checked;c.dk0=$('vD0').value||'21:00';c.dk1=$('vD1').value||'07:00';c.target=+$('cT').value||0;c.vac=+$('cV').value||0;delete c.vacIds;save('cfg');close();render();wxLoad(true)};
+  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.upAuto=$('upAuto')?$('upAuto').checked:c.upAuto;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.fs=+$('vFs').value;c.past=$('vPast').checked;c.icst=$('vIc').querySelector('.on').dataset.v;if($('mcL')){c.mcal=MCD.map(x=>({...x}));c.mcv=$('mcV').value}if($('scL')){c.scal=SCD.map(x=>({...x,n:String(x.n||'').trim()||'Calendario'}));SCR=null;SCJ='';SCEV={};setTimeout(()=>scSync(true),200)}c.vib=$('vVib').checked;c.dark=fo==='auto'?$('vDk').value:fo;c.thn=thn;c.thc=$('cThC').checked;c.dk0=$('vD0').value||'21:00';c.dk1=$('vD1').value||'07:00';c.target=+$('cT').value||0;c.vac=+$('cV').value||0;delete c.vacIds;save('cfg');close();render();wxLoad(true)};
 }
 $('cfgBtn').onclick=openCfg;$('ccGo').onclick=openCfg;
 
@@ -1011,7 +1035,8 @@ async function gSyncDay1(mcp,k,R){
     const inp={summary:gTitle(s)||s.name,startTime:st,endTime:en,notificationLevel:'NONE',description:((d.note?d.note+'\n':'')+'Creado con Mis turnos').slice(0,900)};
     if(all)inp.allDay=true;if(+S.cfg.grem>0&&!all)inp.overrideReminders=[{method:'popup',minutes:+S.cfg.grem}];else if(+S.cfg.grem===-1||all)inp.useDefaultReminders=false;
     let id;if(mcp==='native'){let a,b;if(all){const [Y,M,D]=k.split('-').map(Number);a=Date.UTC(Y,M-1,D);b=a+864e5}else{a=t[0].getTime();b=t[1].getTime()}
-      id=Android.calPut(String(S.cfg.gcal),inp.summary,inp.description||'',String(a),String(b),all?'1':'0');if(!id||String(id).startsWith('ERR'))throw{code:'native_fail',msg:String(id||'').replace(/^ERR:/,'')}}
+      if(S.adopt&&Android.calEv){try{const us=new Set(Object.values(S.g).concat(have).flatMap(o=>Object.values(o).map(x=>String(x.id)))),q=JSON.parse(Android.calEv(String(S.cfg.gcal),String(a),String(b))).find(x=>x[2]===inp.summary&&+x[3]===a&&+x[4]===b&&!us.has(String(x[0])));if(q)id=String(q[0])}catch(e){}}
+      if(!id)id=Android.calPut(String(S.cfg.gcal),inp.summary,inp.description||'',String(a),String(b),all?'1':'0');if(!id||String(id).startsWith('ERR'))throw{code:'native_fail',msg:String(id||'').replace(/^ERR:/,'')}}
     else{const r=await mcp.callTool(GS,'create_event',inp);id=evId(r)}
     have[sid]={id,sig:gSig(k,s)};R.ch++}
   return R.ch}
@@ -1286,8 +1311,8 @@ const bkInFn=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const old=S,same=d.dev?d.dev===S.dev:!!(d.cfg&&d.cfg.gcal&&d.cfg.gcal===S.cfg.gcal);
   const ms=new Set([...Object.keys(old.days),...Object.keys(d.days)].map(monthKey)),cfg={...old.cfg,...(d.cfg||{})};
   /* los calendarios y los envíos a Google son de cada móvil: de otro móvil no se copian */
-  if(!same){cfg.gcal=old.cfg.gcal;cfg.gcalN=old.cfg.gcalN;cfg.scal=old.cfg.scal}
-  S={shifts:d.shifts.map(normS),days:d.days,cfg,g:same?d.g||old.g:old.g,team:d.team||old.team,gadd:d.gadd,dev:old.dev,gcalU:old.gcalU};for(const k in S.days)if(!S.days[k]||!Array.isArray(S.days[k].s))S.days[k]={...(S.days[k]||{}),s:[]};
+  if(!same){cfg.gcal=old.cfg.gcal;cfg.gcalN=old.cfg.gcalN;cfg.scal=old.cfg.scal;cfg.mcal=old.cfg.mcal;if(!cfg.gcal)cfg.gauto=false}
+  S={shifts:d.shifts.map(normS),days:d.days,cfg,g:same?d.g||old.g:old.g,team:d.team||old.team,gadd:d.gadd,dev:old.dev,gcalU:old.gcalU,adopt:!same&&d.g&&Object.keys(d.g).length?1:old.adopt};V.wel=0;cfg.wel=1;for(const k in S.days)if(!S.days[k]||!Array.isArray(S.days[k].s))S.days[k]={...(S.days[k]||{}),s:[]};
   fixCfg();UN.length=0;ms.forEach(m=>dirty.add(m));teamDirty=!!S.team;SCR=null;SCJ='';SCEV={};save('cfg');onClose=null;close();applyTheme();renderPal();toast('Copia restaurada: turnos, notas y ajustes.')};
 
 /* ---------- pestañas ---------- */
@@ -1295,7 +1320,16 @@ const bkInFn=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
 const SCCOL=['#d6478f','#7a4fd0','#2f6fd6','#0d8577','#b85c00','#b3261e'];let SCEV={},SCJ='',SCR=null,SCERR='';
 const scOn=()=>(S.cfg.scal||[]).filter(x=>x.on!==false),SCFREE=/\b(libre|libro|libranza|descanso|vacaciones|festivo|day off|off)\b/i;
 const hh=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+(d.getMinutes()?':'+String(d.getMinutes()).padStart(2,'0'):'')},hf=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-function scRead(force){const L=scOn();if(!(window.Android&&Android.calEv)||!L.length){const had=SCJ;SCEV={};SCJ='';SCR=null;return !!had}
+const mcOn=()=>S.cfg.mcal||[],calOn=()=>[...scOn(),...mcOn()];
+const mcEv=k=>{const I=new Set(mcOn().map(x=>String(x.id)));if(!I.size)return[];const seen=new Set();return (SCEV[k]||[]).filter(e=>{const q=e.t+'|'+e.a;if(!I.has(String(e.c))||/^(mañana|tarde|noche|partido)$/i.test(e.t)||seen.has(q))return false;seen.add(q);return true}).sort((a,b)=>(b.all-a.all)||a.a-b.a)};
+const mcDay=(k,head)=>{const E=mcEv(k);return E.length?(head?'<h3 class="sch" style="--c:#1a73e8">Mis citas</h3>':'')+E.map(e=>`<div class="sce" style="--c:#1a73e8">${esc(e.t)}<span>${scWhen(e)}</span></div>`).join('')+(head?'<div style="height:12px"></div>':''):''};
+let MCD=[];function mcBind(){const box=$('mcL');if(!box)return;MCD=mcOn().map(x=>({...x}));let ALL=null;
+  const draw=()=>{const L=ALL||MCD;box.innerHTML=L.map((x,i)=>`<label class="ck"><input type="checkbox" data-mc="${i}" ${MCD.some(q=>q.id===x.id)?'checked':''}> <span>${esc(x.n)}${x.acc&&x.acc!==x.n?`<br><small style="color:var(--mut)">${esc(x.acc)}</small>`:''}</span></label>`).join('')};draw();
+  box.onchange=e=>{const i=e.target.dataset.mc;if(i==null)return;const x=(ALL||MCD)[+i];if(!ALL)ALL=[...MCD];MCD=e.target.checked?[...MCD.filter(q=>q.id!==x.id),x]:MCD.filter(q=>q.id!==x.id)};
+  $('mcAdd').onclick=()=>{let ok=false;try{ok=Android.calPerm()}catch(e){}if(!ok){$('mcM').textContent='Acepta el permiso de Calendario y vuelve a pulsar «Elegir calendarios».';return}
+    const raw=Android.calAll()||'[]';if(raw.startsWith('ERR')){$('mcM').textContent='El móvil no deja leer los calendarios.';return}
+    const sc=new Set(SCD.map(x=>String(x.id)));ALL=JSON.parse(raw).filter(r=>!sc.has(String(r[0]))).map(r=>({id:String(r[0]),n:String(r[1]||'Sin nombre'),acc:r[2]||'',typ:r[3]||''}));draw();$('mcM').textContent=ALL.length?'Marca los que quieras ver y pulsa GUARDAR.':'No he encontrado calendarios en el móvil.'}}
+function scRead(force){const L=calOn();if(!(window.Android&&Android.calEv)||!L.length){const had=SCJ;SCEV={};SCJ='';SCR=null;return !!had}
   const v=new Date(V.y,V.m,1),lo=new Date(Math.min(new Date(now.getFullYear(),now.getMonth()-1,1),new Date(V.y,V.m-1,1))),hi=new Date(Math.max(new Date(now.getFullYear(),now.getMonth()+3,1),new Date(V.y,V.m+2,1),kd(addD(TODAY,AGN+1))));
   if(!force&&SCR&&SCR[0]<=lo&&SCR[1]>=hi)return false;
   let raw;try{raw=Android.calEv(L.map(x=>String(x.id).replace(/\D/g,'')).filter(Boolean).join(','),String(+lo),String(+hi))||'[]'}catch(e){raw='ERR:'+e}
@@ -1310,14 +1344,14 @@ function scLast(x){let m='';for(const k in SCEV)if(k>m&&scEv(k,x).length)m=k;ret
 const scFree=(k,x)=>x.free==='empty'?(k<=scLast(x)&&!scEv(k,x).some(e=>!SCFREE.test(e.t))):scEv(k,x).some(e=>SCFREE.test(e.t));
 const meFree=k=>{const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean);return L.length>0&&L.every(s=>'lv'.includes(slotK(s)||'-'))};
 const scBoth=(k,x)=>x.free!=='no'&&meFree(k)&&scFree(k,x);
-function scPill(k){const L=scOn();if(!L.length)return'';const h=L.map(x=>{const c=SCCOL.includes(x.c)?x.c:SCCOL[0];if(scBoth(k,x))return `<i class="h" style="--h:${c}">♥</i>`;const E=scEv(k,x);if(!E.length)return'';
+function scPill(k){const L=scOn(),vw=S.cfg.mcv||'txt',M=vw==='no'?[]:mcEv(k);if(!L.length&&!M.length)return'';let h=L.map(x=>{const c=SCCOL.includes(x.c)?x.c:SCCOL[0];if(scBoth(k,x))return `<i class="h" style="--h:${c}">♥</i>`;const E=scEv(k,x);if(!E.length)return'';
     const w=E.find(e=>SCFREE.test(e.t)),e=E.find(q=>!q.all)||E[0],lb=w&&!E.some(q=>!q.all)?'Libre':e.all?e.t.slice(0,9):e.b-e.a>=2*36e5&&e.b-e.a<864e5&&!new Date(e.a).getMinutes()&&!new Date(e.b).getMinutes()?hh(e.a)+'–'+hh(e.b):hf(e.a);
-    return `<i style="background:${c}">${esc(lb)}${E.length>1&&L.length<2?' +'+(E.length-1):''}</i>`}).join('');return h?`<span class="scp" aria-hidden="true">${h}</span>`:''}
+    return `<i style="background:${c}">${esc(lb)}${E.length>1&&L.length<2?' +'+(E.length-1):''}</i>`}).join('');if(M.length)h+=h||vw==='n'?`<i class="mc mcn">${M.length}</i>`:`<i class="mc">${esc((M.find(e=>!e.all)||M[0]).t.slice(0,14))}${M.length>1?' +'+(M.length-1):''}</i>`;return h?`<span class="scp" aria-hidden="true">${h}</span>`:''}
 const scWhen=e=>e.all?'Todo el día':hf(e.a)+(e.b>e.a?'–'+hf(e.b):'');
-function scDay(k,head){return scOn().map(x=>{const c=SCCOL.includes(x.c)?x.c:SCCOL[0],E=scEv(k,x),bo=scBoth(k,x);if(!E.length&&!bo&&!head)return'';
+function scDay(k,head){return mcDay(k,head)+scOn().map(x=>{const c=SCCOL.includes(x.c)?x.c:SCCOL[0],E=scEv(k,x),bo=scBoth(k,x);if(!E.length&&!bo&&!head)return'';
   return (head?`<h3 class="sch" style="--c:${c}">${esc(x.n)}</h3>`:'')+(bo?`<div class="sce" style="--c:${c}">♥ Libráis los dos</div>`:'')+(E.length?E.map(e=>bo&&SCFREE.test(e.t)?'':`<div class="sce" style="--c:${c}">${head?'':esc(x.n)+' · '}${esc(e.t)}<span>${scWhen(e)}</span></div>`).join(''):head&&!bo?'<p class="muted">Nada apuntado.</p>':'')}).join('')+(head&&scOn().length?'<div style="height:12px"></div>':'')}
-let scT0=0;function scSync(force){if(!(window.Android&&Android.calSync)||!scOn().length)return;if(!force&&Date.now()-scT0<6e5)return;scT0=Date.now();const u=new Set();scOn().forEach(x=>{const q=(x.acc||'')+'\n'+(x.typ||'');if(x.acc&&x.typ&&!u.has(q)){u.add(q);try{Android.calSync(x.acc,x.typ)}catch(e){}}})}
-const scTick=()=>{if(document.hidden||!scOn().length)return;if(scRead(true)&&$('ov').hidden&&(V.tab==='mes'||V.tab==='agenda'))render()};
+let scT0=0;function scSync(force){if(!(window.Android&&Android.calSync)||!calOn().length)return;if(!force&&Date.now()-scT0<6e5)return;scT0=Date.now();const u=new Set();calOn().forEach(x=>{const q=(x.acc||'')+'\n'+(x.typ||'');if(x.acc&&x.typ&&!u.has(q)){u.add(q);try{Android.calSync(x.acc,x.typ)}catch(e){}}})}
+const scTick=()=>{if(document.hidden||!calOn().length)return;if(scRead(true)&&$('ov').hidden&&(V.tab==='mes'||V.tab==='agenda'))render()};
 setInterval(scTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{scTick();scSync();[4000,12000].forEach(t=>setTimeout(scTick,t))},300)});
 setTimeout(()=>{scTick();scSync();[4000,12000].forEach(t=>setTimeout(scTick,t))},400);
 /* ajustes de calendarios compartidos */
@@ -1359,11 +1393,12 @@ function renderCharts(rows,l){const G={};rows.forEach(r=>{const f=r.s.id==='fest
 /* ---------- bienvenida ---------- */
 function welcome(n){const st=`<div class="wst">${[1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`,c=S.cfg;let b='';
   if(n===1)b=`<h3>Elige tu estilo</h3><p class="muted">Puedes cambiarlo cuando quieras en Ajustes → Apariencia.</p><div class="thg" id="wTh">${THEMES.map((t,i)=>`<button type="button" data-th="${i}" class="${CUR===i?'on':''}"><i style="background:${t[3]}"></i><b style="background:${t[5]}">${[['mr','#fff59d'],['tr','#f4979a'],['n','#a58bc4'],['libre','#c8e8cc']].map(([k,d])=>`<u style="background:${(t[14][k]||[d])[0]}"></u>`).join('')}</b><span>${esc(t[0])}</span></button>`).join('')}</div>`;
-  if(n===2)b=`<h3>Pon tus turnos</h3><p>Si tienes el cuadrante en Excel, impórtalo: eliges quién eres y se rellenan todos los días.</p><button class="btn" id="wX" type="button">Importar cuadrante de Excel</button><p class="muted" style="margin-top:14px">¿No lo tienes? Pulsa Siguiente y ponlos con el dedo desde PINTAR.</p>`;
+  if(n===2)b=`<h3>Pon tus turnos</h3><p>Si tienes el cuadrante en Excel, impórtalo: eliges quién eres y se rellenan todos los días.</p><button class="btn" id="wX" type="button">Importar cuadrante de Excel</button>${bkHas()?'<p style="margin-top:14px">¿Ya usabas la app en otro móvil? Recupera tu copia de Google Drive.</p><label class="btn alt" style="cursor:pointer">Restaurar copia<input type="file" id="wR" accept=".json,application/json" hidden></label>':''}<p class="muted" style="margin-top:14px">¿No lo tienes? Pulsa Siguiente y ponlos con el dedo desde PINTAR.</p>`;
   if(n===3)b=`<h3>Sonido del móvil</h3><p>La app puede cambiar el sonido al entrar y al salir del turno.</p><label class="ck"><input type="checkbox" id="wS" ${c.son.on?'checked':''}> Cambiar el sonido con mis turnos</label><div class="two"><label class="f"><span>Al empezar</span><select id="wSi">${SONOPT(c.son.ini,1)}</select></label><label class="f"><span>Al terminar</span><select id="wSf">${SONOPT(c.son.fin,1)}</select></label></div>${window.Android&&Android.dndOk?(Android.dndOk()?'<p class="muted">✓ Permiso de No molestar concedido.</p>':'<button class="btn alt" id="wD" type="button">Dar permiso de No molestar</button><p class="muted">Solo hace falta para el modo Silencio.</p>'):'<p class="muted">Solo funciona en la app del móvil.</p>'}`;
   sheet('Bienvenida · paso '+n+' de 3',`<div class="sb">${st}${b}</div><div class="foot"><button id="wB">${n===1?'SALTAR':'ATRÁS'}</button><button class="p" id="wN">${n===3?'EMPEZAR':'SIGUIENTE'}</button></div>`);
   const end=()=>{V.wel=0;c.wel=1;save('cfg');close();render()};c.wel=1;
   if($('wTh'))$('wTh').onclick=e=>{const x=e.target.closest('[data-th]');if(!x)return;{const i=+x.dataset.th;if(isDk(i)){c.thn=i;c.dark='on'}else{c.theme=i;c.dark='no';themeShiftColors(i)}applyTheme(i)}renderPal();save('cfg');$('wTh').querySelectorAll('button').forEach(q=>q.classList.toggle('on',q===x))};
+  if($('wR'))$('wR').onchange=bkInFn;
   if($('wX'))$('wX').onclick=()=>{V.wel=3;openImport()};
   if($('wD'))$('wD').onclick=()=>{try{Android.dndAsk()}catch(e){}};
   const keep=()=>{if(n===3)c.son={on:$('wS').checked,ini:$('wSi').value,fin:$('wSf').value}};
