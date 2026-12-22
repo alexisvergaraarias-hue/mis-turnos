@@ -80,8 +80,8 @@ body{padding-bottom:var(--dockH,150px)!important}
 .cell.out{background:var(--bg);color:var(--mut)}
 .cell.out .seg{opacity:.45}
 .cell .n{position:absolute;top:2px;right:5px;font-size:20px;font-weight:500;z-index:2;line-height:1}
-.cell .nt{position:absolute;top:3px;left:2px;font-size:12px;z-index:1;line-height:1.2;max-width:calc(100% - 28px);overflow:hidden;white-space:nowrap}
-.nt .wxa svg{width:14px;height:14px;vertical-align:-3px}
+.cell .nt{position:absolute;top:3px;left:2px;font-size:12px;z-index:1;line-height:1.2;max-width:calc(100% - 30px);overflow:hidden;white-space:nowrap}
+.cell .nt.n2{font-size:8.5px;top:5px}.nt .wxa svg{width:14px;height:14px;vertical-align:-3px}
 .cell.wxc{padding-bottom:17px}.wxs{position:absolute;left:0;right:0;bottom:0;height:17px;display:flex;align-items:center;justify-content:center;gap:2px;font:600 11px/1 Inter,system-ui,sans-serif;background:rgba(255,255,255,.9);color:#222;border-top:1px solid rgba(0,0,0,.1);z-index:2;pointer-events:none}.wxs svg{width:14px;height:14px;flex:none}.wxs{gap:1px!important;font-size:10.5px!important;letter-spacing:-.3px;white-space:nowrap;overflow:hidden}.wxs b{font-weight:700;color:#c62828}.wxs i{font-style:normal;color:#1565c0}
 .wxd{position:absolute;right:-7px;bottom:-7px;width:42px;height:42px;opacity:.26;z-index:1;pointer-events:none}
 .cell.two .wxd{width:30px;height:30px;right:-5px;bottom:-5px;opacity:.22}
@@ -152,7 +152,7 @@ body.fz .cell .nbox{font-size:calc(11px*var(--fz))}body.fz .grid.cmp2 .cell .nbo
 .rg{display:flex;flex-wrap:wrap;gap:6px}.rg button{min-height:40px;min-width:54px;border-radius:8px;border:1px solid var(--mut);font-weight:600;padding:4px 8px;white-space:pre-line;line-height:1.05}
 .rsec{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:10px 0}.rsec h4{margin:0 0 8px;text-align:center;font-size:13px;letter-spacing:.5px}
 .rgg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rgg button{min-height:42px;border-radius:21px;border:1px solid var(--mut);background:var(--panel);font-weight:600}
-label.btn{display:inline-flex;align-items:center;min-height:44px}.ntc{border:1px solid var(--mut);border-radius:12px;padding:8px;margin-bottom:8px}.ntc textarea{margin-bottom:6px}.nta{display:flex;align-items:center;gap:6px}.nta input{flex:1 1 0;min-width:0;font-size:15px!important;padding:7px 4px!important}.nta button{flex:none;font-size:14px;font-weight:600;color:var(--acc);padding:0 6px;min-height:40px}.phthumb{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:6px 0}
+label.btn{display:inline-flex;align-items:center;min-height:44px}.ntc{border:1px solid var(--mut);border-radius:12px;padding:8px;margin-bottom:8px}.ntc textarea{margin-bottom:6px}.nta{display:flex;align-items:center;gap:6px}.nta input{flex:1 1 0;min-width:0;font-size:15px!important;padding:7px 4px!important}.nta button{flex:none;font-size:14px;font-weight:600;color:var(--acc);padding:0 6px;min-height:40px}.cell .nmo{font-weight:700;padding:1px 2px}.phthumb{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:6px 0}
 .hm2{display:flex;gap:6px;align-items:center}.hm2 input{width:64px}
 .cell .note{font-size:10.5px;line-height:1.15;background:rgba(255,255,255,.85);color:#222;padding:1px 3px;max-height:2.4em;overflow:hidden;flex:none;word-break:break-word}
 .mode{margin:8px 4px 0;font-size:14px;color:var(--mut)}
@@ -365,7 +365,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:40,name:"4.9"};</script>
+<script>window.__APPV={code:41,name:"4.10"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -538,11 +538,11 @@ function renderMonth(){scRead();const fz=+S.cfg.fs||1;document.body.classList.to
   const last=new Date(V.y,V.m+1,0).getDate(),weeks=Math.ceil((off+last)/7);
   let h='';
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dk(d),dd=S.days[k]||{};
-    const hn=holName(k),ics_=(dd.ic||[]).join('')+(dd.ch?'🔁':'')+(dd.note?'✉':''),w=wxDay(k),wk=w&&wxKind(w[0]),wm=w?S.cfg.wx:'';
+    const hn=holName(k),icl=[...(dd.ic||[]),...(dd.ch?['🔁']:[])],ics_=icl.length?icl.slice(0,2).join(''):dd.note?'✉':'',w=wxDay(k),wk=w&&wxKind(w[0]),wm=w?S.cfg.wx:'';
     const ntH=(wm==='a'?`<i class="wxa">${WXI[wk]}</i>`:'')+esc(ics_);
     const wxH=wm==='c'?`<span class="wxs">${WXI[wk]}<b>${w[1]}°</b><i>${w[2]}°</i></span>`:wm==='d'?`<span class="wxd">${WXI[wk]}</span>`:wm==='e'?`<span class="wxe">${WXI[wk]}</span>`:'';
-    const ss_=(dd.s||[]).map(sh).filter(Boolean),cbg=dd.note&&ss_.length?(ss_.length>1?`linear-gradient(${nb(ss_[0])} 50%,${nb(ss_[1])} 50%)`:nb(ss_[0])):'';
-    const scP=scPill(k);h+=`<div class="cell${scP?' sc':''}${dd.note||ntH?' hasn':''}${dd.note?' wn':''}${dd.note&&ss_.length&&lum(rgb(nb(ss_[0])))<.12?' dkc':''}${V.sel&&k>=V.sel[0]&&k<=V.sel[1]?' sel':''}${wm==='c'?' wxc':wm==='e'?' m-e':wm==='d'?' m-d':''}${(dd.s||[]).length>1?' two':''}${hn?' fest':''}${d.getMonth()!==V.m?' out':''}${k===TODAY?' hoy':''}${S.cfg.past!==false&&k<TODAY&&d.getMonth()===V.m?' past':''}" data-k="${k}"${cbg?` style="background:${esc(cbg)}"`:''} role="button" aria-label="${d.getDate()} ${MES[d.getMonth()]}${hn?', festivo: '+esc(hn):''}"${hn?` title="${esc(hn)}"`:''}><span class="n"${!hn&&(dd.note||!ntH)&&(dd.s||[]).length&&sh(dd.s[0])?` style="color:${esc(nf(sh(dd.s[0])))}"`:''}>${d.getDate()}</span>${ntH?`<span class="nt" aria-hidden="true">${ntH}</span>`:''}${dd.note?`<span class="nbs">${dayNotes(dd).filter(x=>x.t).map(x=>`<span class="nbox"><span class="nx">${esc(x.t)}</span></span>`).join('')}</span>${(()=>{const q=ss_.find(x=>slotK(x));return q?slotIc(q).replace('<span ','<span hidden '):''})()}`:segs(k)}${wxH}${scP}</div>`}
+    const ss_=(dd.s||[]).map(sh).filter(Boolean),cbg=(dd.note||ntH)&&ss_.length?(dd.note&&ss_.length>1?`linear-gradient(${nb(ss_[0])} 50%,${nb(ss_[1])} 50%)`:nb(ss_[0])):'';
+    const scP=scPill(k);h+=`<div class="cell${scP?' sc':''}${dd.note||ntH?' hasn':''}${dd.note?' wn':''}${dd.note&&ss_.length&&lum(rgb(nb(ss_[0])))<.12?' dkc':''}${V.sel&&k>=V.sel[0]&&k<=V.sel[1]?' sel':''}${wm==='c'?' wxc':wm==='e'?' m-e':wm==='d'?' m-d':''}${(dd.s||[]).length>1?' two':''}${hn?' fest':''}${d.getMonth()!==V.m?' out':''}${k===TODAY?' hoy':''}${S.cfg.past!==false&&k<TODAY&&d.getMonth()===V.m?' past':''}" data-k="${k}"${cbg?` style="background:${esc(cbg)}"`:''} role="button" aria-label="${d.getDate()} ${MES[d.getMonth()]}${hn?', festivo: '+esc(hn):''}"${hn?` title="${esc(hn)}"`:''}><span class="n"${!hn&&(dd.note||!ntH)&&(dd.s||[]).length&&sh(dd.s[0])?` style="color:${esc(nf(sh(dd.s[0])))}"`:''}>${d.getDate()}</span>${ntH?`<span class="nt${icl.length>1?' n2':''}" aria-hidden="true">${ntH}</span>`:''}${dd.note?`<span class="nbs">${dayNotes(dd).filter(x=>x.t).map(x=>`<span class="nbox"><span class="nx">${esc(x.t)}</span></span>`).join('')}</span>${(()=>{const q=ss_.find(x=>slotK(x));return q?slotIc(q).replace('<span ','<span hidden '):''})()}`:segs(k)}${wxH}${scP}</div>`}
   $('ccHint').hidden=!!S.cfg.cc;requestAnimationFrame(fitMonth);
   $('grid').innerHTML=h;
   $('modeHint').textContent=(V.mode==='pintar'?'Modo pintar: elige un turno abajo y toca los días. Activa «2º turno» para poner dos turnos el mismo día.':'Modo editar: toca un día para ver sus turnos, añadir una nota o enviarlo a Google Calendar.')+' Desliza a los lados para cambiar de mes.';
@@ -551,7 +551,10 @@ function setHdr(){const T=q=>document.querySelector('.tabs [data-tab='+q+']'),m=
   const b=rgb(THEMES[CUR][3]),c=(x,y)=>{x=lum(x);y=lum(y);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},P=[['#ffcf33','#7fe3ff'],['#fff2a8','#d5f5ff'],['#8f1212','#0b3f8a'],['#4a0505','#04204d']].map(p=>[Math.min(c(rgb(p[0]),b),c(rgb(p[1]),b)),p]),g=P.find(x=>x[0]>=4.5)||P.sort((x,y)=>y[0]-x[0])[0];m.style.color=g[1][0];a.style.color=g[1][1];fitHdr()}
 function fitHdr(){const h=document.querySelector('.top h1'),t=document.querySelector('.tabs');t.style.zoom='';for(const z of [17,16,15,14,13]){h.style.fontSize=z+'px';if(h.scrollWidth<=h.clientWidth)return}for(const z of [.95,.9,.85]){t.style.zoom=z;if(h.scrollWidth<=h.clientWidth)return}}
 try{document.fonts.addEventListener('loadingdone',()=>fitHdr())}catch(e){}addEventListener('resize',()=>fitHdr());
-function noteIcons(){const g=$('grid'),pos=q=>{const t=g.querySelector(q);if(!t)return null;const c=t.closest('.cell').getBoundingClientRect(),r=t.getBoundingClientRect();return r.height?{y:r.top-c.top,z:r.height}:null};
+function noteFit(){$('grid').querySelectorAll('.nbs').forEach(b=>{b.querySelector('.nmo')?.remove();const X=[...b.querySelectorAll('.nbox')],ov=()=>b.scrollHeight>b.clientHeight+1;X.forEach(x=>{x.style.display='';const n=x.querySelector('.nx');n.style.cssText=''});if(!ov())return;
+  let hid=0,m=null;while(X.length-hid>1&&ov()){X[X.length-1-hid].style.display='none';hid++;if(!m){m=document.createElement('span');m.className='nbox nmo';b.append(m)}m.textContent='+'+hid+(hid>1?' notas':' nota')}
+  if(ov()){const x=X[0],n=x.querySelector('.nx'),lh=parseFloat(getComputedStyle(x).lineHeight),o=b.scrollHeight-b.clientHeight,k=Math.max(1,Math.floor((n.getBoundingClientRect().height-o)/lh));n.style.cssText='display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:'+k}})}
+function noteIcons(){noteFit();const g=$('grid'),pos=q=>{const t=g.querySelector(q);if(!t)return null;const c=t.closest('.cell').getBoundingClientRect(),r=t.getBoundingClientRect();return r.height?{y:r.top-c.top,z:r.height}:null};
   const N='.cell:not(.fest):not(.two):not(.hasn)',a=pos(N+':not(.sc) .seg .ti'),b=pos(N+'.sc .seg .ti');
   g.querySelectorAll('.cell>.ti').forEach(t=>{const c=t.parentNode,C=c.getBoundingClientRect(),n=c.querySelector('.nbs').getBoundingClientRect(),p=c.querySelector('.scp')||c.querySelector('.wxs'),z0=g.classList.contains('cmp')?22:32,ref=(c.classList.contains('sc')?b||a:a||b)||{y:(C.height-z0)/2,z:z0};
     const lo=n.bottom-C.top+2,hi=(p?p.getBoundingClientRect().top-C.top:C.height)-2;let z=Math.min(ref.z,Math.floor(hi-lo));if(z<18){t.hidden=true;return}
