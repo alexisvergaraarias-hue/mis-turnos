@@ -99,7 +99,7 @@
     invoke-direct {v1, v2}, Landroid/app/DownloadManager$Request;-><init>(Landroid/net/Uri;)V
 
     .line 48
-    const-string v2, "Mi medicaci\u00f3n: actualizaci\u00f3n"
+    const-string v2, "Mis turnos: actualizaci\u00f3n"
 
     invoke-virtual {v1, v2}, Landroid/app/DownloadManager$Request;->setTitle(Ljava/lang/CharSequence;)Landroid/app/DownloadManager$Request;
 

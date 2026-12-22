@@ -356,7 +356,7 @@
 
     .line 61
     :try_start_0
-    const-string v0, "https://cima.aemps.es/"
+    const-string v0, "https://api.github.com/repos/alexisvergaraarias-hue/mis-turnos/"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
@@ -826,7 +826,7 @@
     .line 40
     if-eqz p1, :cond_0
 
-    const-string v0, "https://raw.githubusercontent.com/alexisvergaraarias-hue/mi-medicacion/"
+    const-string v0, "https://github.com/alexisvergaraarias-hue/mis-turnos/"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 

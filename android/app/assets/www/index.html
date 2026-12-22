@@ -293,7 +293,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:27,name:"3.6"};</script>
+<script>window.__APPV={code:28,name:"3.7"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -570,6 +570,14 @@ let _wj='';function pushWidget(){try{if(!(window.Android&&Android.widget))return
     months.push({t:`<font color="${cM}">${MES[m].replace(/^./,x=>x.toUpperCase())}</font> <font color="${cY}">${y}</font>`,u:sub,r:rows,c})}
   const j=JSON.stringify({hb:argb(bar),hf:argb(bi),ln:argb(line),s:1,m:months});
   if(j!==_wj){_wj=j;Android.widget(j)}}catch(e){}}
+/* ---------- actualizaciones (APK, desde GitHub) ---------- */
+function toast(t){let e=document.getElementById('mtToast');if(!e){e=document.createElement('div');e.id='mtToast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99;background:#222a;backdrop-filter:blur(6px);background:rgba(30,36,42,.94);color:#fff;padding:12px 14px;border-radius:12px;font:500 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .3s';e.onclick=()=>{e.style.opacity=0;setTimeout(()=>e.remove(),300)};document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),300)},7000)}
+const UPD={};const vNum=v=>String(v).replace(/^v/,'').split('.').map(x=>+x||0);
+const vNew=v=>{const a=vNum(v),b=vNum((window.__APPV||{}).name||'0');for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};
+function updCheck(){try{const r=Android.http('https://api.github.com/repos/alexisvergaraarias-hue/mis-turnos/releases/latest');if(!r)return false;const j=JSON.parse(r),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+  UPD.v=String(j.tag_name||'').replace(/^v/,'');UPD.notes=j.body||'';UPD.url=a?a.browser_download_url:'https://github.com/alexisvergaraarias-hue/mis-turnos/releases/latest/download/Mis-turnos.apk';return true}catch(e){return false}}
+function updAuto(){if(!(window.Android&&Android.update&&Android.http)||S.cfg.upAuto===false)return;let last=0;try{last=+localStorage.getItem('mt_updchk')||0}catch(e){}if(Date.now()-last<6*36e5)return;
+  setTimeout(()=>{if(!updCheck())return;try{localStorage.setItem('mt_updchk',Date.now())}catch(e){}if(vNew(UPD.v))toast('Hay una versión nueva ('+UPD.v+'). Ve a ⚙ → Actualizar la app.')},2500)}
 /* ---------- sonido al entrar/salir (APK) ---------- */
 const SONN={'':'Lo de Ajustes',no:'No modificar',normal:'Sonido',vibrar:'Vibración',silencio:'Silencio'},SONM={normal:2,vibrar:1,silencio:0};
 const SONOPT=(v,glob)=>(glob?['no','normal','vibrar','silencio']:['','no','normal','vibrar','silencio']).map(k=>`<option value="${k}" ${String(v??(glob?'no':''))===k?'selected':''}>${SONN[k]}</option>`).join('');
@@ -641,6 +649,10 @@ function openCfg(){
      <p class="muted">Elige el de tu cuenta de Gmail: así sale en Google Calendar y en Samsung Calendar.</p></div>`:''}
     <div class="f"><span>Enviar a mano</span><div class="btns"><button class="btn g" type="button" id="cGall">Enviar ahora toda la agenda</button><button class="btn alt" type="button" id="gListBtn">Uno a uno (mes visible)</button><button class="btn alt" type="button" id="icsBtn">Exportar .ics del año</button>${window.Android&&Android.calPut?'<button class="btn alt" type="button" id="cGtest">Probar con un evento</button>':''}</div>
      <p class="muted" id="cGst" aria-live="polite">Pasa todos los turnos guardados, de todos los meses. Los que ya estaban no se repiten.</p></div></div></details>
+   ${window.Android&&Android.update?`<details class="cs" id="upD"><summary><b>Actualizar la app</b><small>Versión ${(window.__APPV||{}).name||'?'}${UPD.v&&vNew(UPD.v)?' · hay una nueva: '+UPD.v:''}</small></summary><div class="cb">
+    <p id="upMsg" class="muted">Busca si hay una versión nueva en GitHub y la instala encima, sin perder tus datos.</p>
+    <div class="ib"><button class="btn" type="button" id="upChk">Buscar actualización</button><button class="btn alt" type="button" id="upGo" hidden>Descargar e instalar</button></div>
+    <label class="ck"><input type="checkbox" id="upAuto" ${c.upAuto!==false?'checked':''}> Avisarme al abrir la app si hay versión nueva</label></div></details>`:''}
    <details class="cs"><summary><b>Sonido en los turnos</b><small>${c.son&&c.son.on?'Al entrar: '+SONN[c.son.ini]+' · al salir: '+SONN[c.son.fin]:'Desactivado'}</small></summary><div class="cb">
     <label class="ck"><input type="checkbox" id="sOn" ${c.son&&c.son.on?'checked':''}> Cambiar el sonido del móvil al entrar y salir del turno</label>
     <div class="two"><label class="f"><span>Al empezar el turno</span><select id="sIni">${SONOPT(c.son&&c.son.ini,1)}</select></label><label class="f"><span>Al terminar el turno</span><select id="sFin">${SONOPT(c.son&&c.son.fin,1)}</select></label></div>
@@ -675,6 +687,9 @@ function openCfg(){
   $('gListBtn').onclick=()=>{V.rm='mes';V.ry=V.y;V.rmo=V.m;openGList()};
   $('icsBtn').onclick=()=>{V.rm='anio';V.ry=V.y;icsFn()};
   const antI=()=>{const a=$('nAlta').value,pe=+$('nPer').value||3,eu=+String(document.querySelector('.nomI[data-k=ant]').value).replace(',','.')||0;if(!a){$('nAntI').textContent='Sin fecha: se cobra siempre el importe de arriba tal cual.';return}const t=antTram(a,pe,now.getFullYear(),now.getMonth()),nx=antNext(a,pe,t);$('nAntI').textContent=`Hoy: ${t} ${pe===3?'trienio':'tramo'}${t===1?'':'s'} → ${eur(t*eu)} al mes. Próximo tramo: ${nx}.`};['nAlta','nPer'].forEach(i=>$(i).oninput=antI);document.querySelector('.nomI[data-k=ant]').oninput=antI;antI();
+  if($('upChk')){const show=()=>{if(UPD.v&&vNew(UPD.v)){$('upMsg').innerHTML=`Hay una versión nueva: <b>${esc(UPD.v)}</b> (tienes la ${esc(__APPV.name)}).${UPD.notes?'<br>'+esc(UPD.notes):''}`;$('upGo').hidden=false}else if(UPD.v){$('upMsg').textContent='Ya tienes la última versión ('+__APPV.name+').';$('upGo').hidden=true}};show();
+    $('upChk').onclick=()=>{$('upMsg').textContent='Buscando…';setTimeout(()=>{if(!updCheck())$('upMsg').textContent='No he podido conectar con GitHub. Prueba con internet.';else show()},30)};
+    $('upGo').onclick=()=>{$('upGo').disabled=true;$('upMsg').textContent='Descargando…';window.__upd=(st,p)=>{const m=$('upMsg');if(!m)return;if(st==='dl')m.textContent='Descargando… '+p+' %';else if(st==='ok')m.textContent='Descargado. Pulsa «Instalar» en la ventana de Android.';else if(st==='perm'){m.textContent='Activa «Permitir de esta fuente» para Mis turnos, vuelve y pulsa otra vez «Descargar e instalar».';$('upGo').disabled=false}else{m.textContent='No se ha podido descargar. Prueba otra vez.';$('upGo').disabled=false}};Android.update(UPD.url)}}
   if($('sDndB'))$('sDndB').onclick=()=>{try{Android.dndAsk()}catch(e){}};
   $('bkOut').onclick=bkOutFn;$('bkIn').onchange=bkInFn;
   $('cGall').onclick=async()=>{if(gBusy){$('cGst').textContent='Ya hay un envío en marcha…';return}const g0=S.cfg.gcal,n0=S.cfg.gcalN;if(gcal){S.cfg.gcal=gcal;S.cfg.gcalN=gcalN}
@@ -688,7 +703,7 @@ function openCfg(){
     const a=Date.now()+36e5,r=String(Android.calPut(String(cal),'Prueba de Mis turnos','Evento de prueba. Puedes borrarlo.',String(a),String(a+18e5),'0')||'');
     $('cGst').textContent=r&&!r.startsWith('ERR')?'✓ Funciona: he creado «Prueba de Mis turnos» para dentro de una hora en '+(gcalN||S.cfg.gcalN||'tu calendario')+'. Míralo en Google Calendar y bórralo desde allí.':'✗ No funciona: '+(r.replace(/^ERR:/,'')||'el móvil no ha devuelto nada')};
   $('xOpen').onclick=openImport;if($('xUndo'))$('xUndo').onclick=undoImport;
-  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.target=+$('cT').value||0;c.vac=+$('cV').value||0;c.vacIds=[...document.querySelectorAll('.vchk input:checked')].map(x=>x.value);save('cfg');close();render();wxLoad(true)};
+  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.upAuto=$('upAuto')?$('upAuto').checked:c.upAuto;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.target=+$('cT').value||0;c.vac=+$('cV').value||0;c.vacIds=[...document.querySelectorAll('.vchk input:checked')].map(x=>x.value);save('cfg');close();render();wxLoad(true)};
 }
 $('cfgBtn').onclick=openCfg;$('ccGo').onclick=openCfg;
 
@@ -1024,7 +1039,7 @@ let _ns='';function nativeSched(){try{if(!(window.Android&&Android.schedule))ret
 if(window.Android){applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme());
   
   const _save=save;}
-renderPal();render();nativeSched();wxLoad();setTimeout(()=>{pushWidget();ringSched()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxLoad()});
+renderPal();render();nativeSched();wxLoad();setTimeout(()=>{pushWidget();ringSched();updAuto()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxLoad()});
 }
 </script>
 </body>
