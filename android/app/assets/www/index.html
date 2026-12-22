@@ -365,7 +365,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:38,name:"4.7"};</script>
+<script>window.__APPV={code:39,name:"4.8"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -389,7 +389,7 @@ const DEF=[
 const LK='misturnos_v1';
 let S={shifts:DEF.map(s=>({...s})),days:{}};
 let FIRST=true;try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.shifts){S=r;FIRST=false}}catch(e){}
-const fixCfg=()=>{S.cfg=Object.assign({past:true,fs:1,vib:true,dark:'sys',dk0:'21:00',dk1:'07:00',cc:'cyl',loc:'leon',target:0,vac:0,vacIds:['vac'],locals:[],gauto:false,grem:0,theme:0,son:{on:false,ini:'vibrar',fin:'normal'},nom:{base:0,ant:0,conv:0,com:0,seg:0,pnoc:0,pfs:0,pfes:0,cc:4.85,des:1.55,fp:0.10,irpf:0,prorr:0,ica:0},wx:'',wloc:{n:'León',lat:42.5987,lon:-5.5671}},S.cfg||{});S.g=S.g||{};};fixCfg();
+const fixCfg=()=>{S.cfg=Object.assign({past:true,fs:1,vib:true,dark:'sys',dk0:'21:00',dk1:'07:00',cc:'cyl',loc:'leon',target:0,vac:0,locals:[],gauto:false,grem:0,theme:0,son:{on:false,ini:'vibrar',fin:'normal'},nom:{base:0,ant:0,conv:0,com:0,seg:0,pnoc:0,pfs:0,pfes:0,cc:4.85,des:1.55,fp:0.10,irpf:0,prorr:0,ica:0},wx:'',wloc:{n:'León',lat:42.5987,lon:-5.5671}},S.cfg||{});S.g=S.g||{};};fixCfg();
 const now=new Date();
 const V={tab:'mes',y:now.getFullYear(),m:now.getMonth(),mode:'',brush:'tr',second:false,rm:'mes',ry:now.getFullYear(),rmo:now.getMonth(),nm:'next'};
 const $=i=>document.getElementById(i);
@@ -527,7 +527,8 @@ function themeShiftColors(i){const t=THEMES[i];S.shifts.forEach(s=>{const k=THMA
 /* ---------- celdas ---------- */
 const icSty=()=>S.cfg.icst==='no'||(!S.cfg.icst&&S.cfg.tic===false)?'no':['origami','pixel'].includes(S.cfg.icst)?S.cfg.icst:'degra';
 const rgb=h=>{h=hx6(String(h));return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},lum=c=>{const[r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
-const slotK=s=>s.id==='fest'||/^festivo$/i.test(s.name)?'':({'Mañana':'m','Tarde':'t','Noche':'n'})[gTitle(s)]||((S.cfg.vacIds||[]).includes(s.id)||/^vacacion/i.test(s.name)?'v':s.id==='libre'||/^(libre|ld$)/i.test(s.name)?'l':'');
+const isVac=s=>!!s&&(s.id==='vac'||s.id==='x_V'||/^\s*vacacion/i.test(s.name));
+const slotK=s=>s.id==='fest'||/^festivo$/i.test(s.name)?'':({'Mañana':'m','Tarde':'t','Noche':'n'})[gTitle(s)]||(isVac(s)?'v':s.id==='libre'||/^(libre|ld$)/i.test(s.name)?'l':'');
 const icHt=(k,st,bg)=>!k||st==='no'?'':`<span class="ti ti-${{degra:'d',origami:'o',pixel:'p'}[st]}${lum(rgb(bg))<.18?'o':'c'}${k}" aria-hidden="true"></span>`;
 const slotIc=s=>icHt(slotK(s),icSty(),nb(s));
 function segs(k){const d=S.days[k];if(!d||!d.s||!d.s.length)return'';return d.s.map(id=>{const s=sh(id);if(!s)return'';const ti=slotIc(s);return `<div class="seg${ti?' ic':''}${s.abbr.split(/\s/).some(w=>w.length>5)?' lg':''}" style="${cs(s)}">${ti}<span>${esc(s.abbr)}</span></div>`}).join('')}
@@ -837,7 +838,7 @@ function openCfg(){
     <p class="muted">Cada turno puede tener su propio sonido en Turnos → editar el turno. Los turnos sin horario (Libre, Vacaciones…) no cambian nada. El Bluetooth no se puede cambiar: Android ya no lo permite a las apps.</p></div></details>
    <details class="cs"><summary><b>Saldo anual</b><small>${c.target?c.target+' h':'Sin horas'}${c.vac?' · '+c.vac+' días vac.':''}</small></summary><div class="cb">
     <div class="two"><label class="f"><span>Horas al año (convenio)</span><input type="number" id="cT" inputmode="decimal" min="0" value="${+c.target||''}" placeholder="Ej.: 1744"></label><label class="f"><span>Días de vacaciones</span><input type="number" id="cV" inputmode="numeric" min="0" value="${+c.vac||''}" placeholder="Ej.: 30"></label></div>
-    <div class="f"><span>Turnos que cuentan como vacaciones</span><div class="icg">${S.shifts.map(s=>`<label class="vchk"><input type="checkbox" value="${esc(s.id)}" ${c.vacIds.includes(s.id)?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div></div></details>
+    <p class="muted">Las vacaciones se cuentan solas: cada día con el turno Vacaciones.</p></div></details>
    <details class="cs"><summary><b>Nómina</b><small>${c.nom?eur(+c.nom.base)+' base · IRPF '+c.nom.irpf+' %':'Sin configurar'}</small></summary><div class="cb">
     <p class="muted" style="margin-top:0">Pon los datos a mano o impórtalos de una nómina en PDF. Las noches, los días FS y los festivos los cuenta la app con tus turnos.</p>
     <div class="ib" style="margin-bottom:8px"><label class="btn alt" style="cursor:pointer">📄 Importar nómina (PDF)<input type="file" id="nPdf" accept="application/pdf,.pdf" hidden></label></div>
@@ -901,7 +902,7 @@ function openCfg(){
     const a=Date.now()+36e5,r=String(Android.calPut(String(cal),'Prueba de Mis turnos','Evento de prueba. Puedes borrarlo.',String(a),String(a+18e5),'0')||'');
     $('cGst').textContent=r&&!r.startsWith('ERR')?'✓ Funciona: he creado «Prueba de Mis turnos» para dentro de una hora en '+(gcalN||S.cfg.gcalN||'tu calendario')+'. Míralo en Google Calendar y bórralo desde allí.':'✗ No funciona: '+(r.replace(/^ERR:/,'')||'el móvil no ha devuelto nada')};
   $('xOpen').onclick=openImport;if($('xUndo'))$('xUndo').onclick=undoImport;
-  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.upAuto=$('upAuto')?$('upAuto').checked:c.upAuto;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.fs=+$('vFs').value;c.past=$('vPast').checked;c.icst=$('vIc').querySelector('.on').dataset.v;if($('scL')){c.scal=SCD.map(x=>({...x,n:String(x.n||'').trim()||'Calendario'}));SCR=null;SCJ='';SCEV={};setTimeout(()=>scSync(true),200)}c.vib=$('vVib').checked;c.dark=fo==='auto'?$('vDk').value:fo;c.thn=thn;c.thc=$('cThC').checked;c.dk0=$('vD0').value||'21:00';c.dk1=$('vD1').value||'07:00';c.target=+$('cT').value||0;c.vac=+$('cV').value||0;c.vacIds=[...document.querySelectorAll('.vchk input:checked')].map(x=>x.value);save('cfg');close();render();wxLoad(true)};
+  $('cOk').onclick=()=>{c.cc=$('cCc').value;c.loc=$('cLoc').value;const wasA=c.gauto;c.gauto=$('cGa').checked;c.gcal=gcal;c.gcalN=gcalN;if(c.gauto&&!wasA)setTimeout(()=>Object.keys(S.days).filter(k=>k>=TODAY).forEach(gQueue),50);c.grem=+$('cGr').value;c.wx=$('cWx').value;c.wloc=wloc;if(th!==th0||$('cThC').checked&&th!==th0){c.theme=th;if($('cThC').checked)themeShiftColors(th);renderPal()}c.theme=th;c.locals=locals;c.upAuto=$('upAuto')?$('upAuto').checked:c.upAuto;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=+String(i.value).replace(',','.')||0);c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.fs=+$('vFs').value;c.past=$('vPast').checked;c.icst=$('vIc').querySelector('.on').dataset.v;if($('scL')){c.scal=SCD.map(x=>({...x,n:String(x.n||'').trim()||'Calendario'}));SCR=null;SCJ='';SCEV={};setTimeout(()=>scSync(true),200)}c.vib=$('vVib').checked;c.dark=fo==='auto'?$('vDk').value:fo;c.thn=thn;c.thc=$('cThC').checked;c.dk0=$('vD0').value||'21:00';c.dk1=$('vD1').value||'07:00';c.target=+$('cT').value||0;c.vac=+$('cV').value||0;delete c.vacIds;save('cfg');close();render();wxLoad(true)};
 }
 $('cfgBtn').onclick=openCfg;$('ccGo').onclick=openCfg;
 
@@ -1211,7 +1212,7 @@ $('coSel').onchange=()=>renderRes();
 function renderSaldo(){
   const y=V.rm==='rango'?now.getFullYear():V.ry,c=S.cfg;$('sY').textContent=y;
   const ys=y+'-01-01',ye=y+'-12-31',st=stats(ys,ye),hasta=y<now.getFullYear()?ye:y>now.getFullYear()?ys:TODAY,sh_=stats(ys,hasta);
-  let vac=0,fw=0;for(const k in S.days){if(k<ys||k>ye)continue;const ids=S.days[k].s||[];if(ids.some(i=>c.vacIds.includes(i)))vac++;if(holName(k)&&ids.some(i=>{const s=sh(i);return s&&dur(s)>0}))fw++}
+  let vac=0,fw=0;for(const k in S.days){if(k<ys||k>ye)continue;const ids=S.days[k].s||[];if(ids.some(i=>isVac(sh(i))))vac++;if(holName(k)&&ids.some(i=>{const s=sh(i);return s&&dur(s)>0}))fw++}
   const days=(new Date(y,11,31)-new Date(y,0,1))/864e5+1,el=y<now.getFullYear()?days:y>now.getFullYear()?0:(kd(TODAY)-new Date(y,0,1))/864e5+1;
   const tgt=(+c.target||0)*60,exp=Math.round(tgt*el/days),diff=sh_.tm-exp;
   let h='';
