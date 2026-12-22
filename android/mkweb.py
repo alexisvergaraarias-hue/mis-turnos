@@ -1,5 +1,5 @@
 """Mete Mis turnos dentro del APK con el pegamento Android (guardar archivos, atrás, barras, avisos nativos)."""
-s=open('../index.html').read()
+s=open('../src/turnos.html').read()
 def rep(a,b):
     global s
     assert s.count(a)==1,a[:70]; s=s.replace(a,b)

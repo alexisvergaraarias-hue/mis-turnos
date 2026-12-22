@@ -9,14 +9,14 @@ Calendario de turnos de trabajo para el móvil, al estilo de Shifter.
 - 20 plantillas de colores, tiempo opcional en el calendario, exportación .ics.
 - App Android: sincroniza con el calendario del móvil (Google / Samsung), widget de agenda, avisos y cambio de sonido al entrar y salir del turno.
 
-## Usarla
+## Descargar
 
-- **En el navegador:** https://alexisvergaraarias-hue.github.io/mis-turnos/
-- **En Android:** descarga [`descargas/Mis-turnos.apk`](descargas/Mis-turnos.apk) e instálalo.
+Última versión: **[Mis-turnos.apk](https://github.com/alexisvergaraarias-hue/mis-turnos/releases/latest/download/Mis-turnos.apk)** (Android).
 
-Los datos se guardan solo en tu dispositivo.
+Los datos se guardan solo en tu móvil.
 
 ## Código
 
-- `index.html`: toda la app web en un único archivo.
-- `android/`: proyecto Android (apktool + smali). `android/build.sh` mete la web en el APK y lo firma con tu propia clave.
+- `src/turnos.html`: toda la app en un único archivo.
+- `android/`: proyecto Android (apktool + smali). `android/mkweb.py` mete la app dentro del APK.
+- Cada cambio subido a `main` compila el APK con GitHub Actions, lo firma y lo publica en *Releases*.
