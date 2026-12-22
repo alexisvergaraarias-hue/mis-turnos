@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VER=$(grep versionName android/apktool.yml | sed 's/.*"\(.*\)".*/\1/')
+          VER=$(grep versionName android/app/apktool.yml | sed 's/.*"\(.*\)".*/\1/')
           NOTES="Versión $VER · $(git log -1 --pretty=%s)"
           if gh release view "v$VER" >/dev/null 2>&1; then
             gh release upload "v$VER" Mis-turnos.apk --clobber
