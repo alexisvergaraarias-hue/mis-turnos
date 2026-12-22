@@ -13,6 +13,7 @@ window.__back=function(){if(!$('ov').hidden){close();return true}if(V.tab!=='mes
 function nativeBars(){try{if(!(window.Android&&Android.bar))return;const dark=matchMedia('(prefers-color-scheme: dark)').matches;Android.bar('#3d4650',dark?'#1d2226':'#ffffff',dark?0:0x10)}catch(e){}}
 let _ns='';function nativeSched(){try{if(!(window.Android&&Android.schedule))return;const L=[],m=+S.cfg.grem,now=Date.now();
   if(m>0){const end=now+40*864e5;for(const k of Object.keys(S.days).sort()){for(const id of S.days[k].s||[]){const s=sh(id),t=s&&times(k,s);if(!t)continue;const at=t[0].getTime()-m*60000;if(at>now&&at<end)L.push({t:at,k:'turno',title:'Turno: '+s.name,text:'Empieza a las '+s.start+(s.end?' · termina a las '+s.end:'')})}}}
+  {const e2=now+40*864e5;for(const k of Object.keys(S.days)){const d=S.days[k];(d.al||[]).forEach(a=>{const at=new Date(k+'T'+a).getTime();if(at>now&&at<e2)L.push({t:at,k:'turno',title:'⏰ Nota del '+kd(k).toLocaleDateString('es-ES',{day:'numeric',month:'short'}),text:(d.note||'Recordatorio')+' · '+a})})}}
   L.sort((a,b)=>a.t-b.t);const j=JSON.stringify(L.slice(0,55));if(j!==_ns){_ns=j;Android.schedule(j)}}catch(e){}}
 if(window.Android){applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme());
   
@@ -23,6 +24,6 @@ rep("renderPal();render();wxLoad();", extra+"renderPal();render();nativeSched();
 rep("function save(mk){\n  try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}","function save(mk){\n  try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}\n  setTimeout(()=>{try{nativeSched()}catch(e){}},300);")
 # textos de ajustes en Android
 rep("Aviso en el móvil antes de cada turno</span>","Aviso en el móvil antes de cada turno</span>${window.Android?'<small class=\"muted\" style=\"display:block\">En la app del móvil el aviso lo da el propio teléfono.</small>':''}")
-s=s.replace('<script>\n{','<script>window.__APPV={code:29,name:"3.8"};</script>\n<script>\n{',1)
+s=s.replace('<script>\n{','<script>window.__APPV={code:30,name:"3.9"};</script>\n<script>\n{',1)
 open('app/assets/www/index.html','w').write(s)
 print('ok')
