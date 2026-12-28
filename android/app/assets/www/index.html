@@ -385,7 +385,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:53,name:"4.22"};</script>
+<script>window.__APPV={code:54,name:"4.23"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -747,22 +747,26 @@ function undoBar(t,b,ms){let e=$('undoB');if(!e){e=document.createElement('div')
 function undo(){const u=UN.pop();if(!u)return;for(const k in u.d){if(u.d[k])S.days[k]=JSON.parse(u.d[k]);else delete S.days[k];save(monthKey(k));gQueue(k)}buzz();render();if($('palU'))$('palU').disabled=!UN.length;undoBar('Deshecho',false)}
 /* ---------- editar rango (como Shifter) ---------- */
 let CLIP=null;const addD=(k,n)=>{const d=kd(k);d.setDate(d.getDate()+n);return dk(d)},spanD=(a,b)=>Math.round((kd(b)-kd(a))/864e5);
+/* «Festivo» es del día, no del turno: no se copia ni se mueve, y el día conserva el suyo */
+const noF=a=>(a||[]).filter(i=>!isFest(sh(i))),siF=k=>((S.days[k]||{}).s||[]).filter(i=>isFest(sh(i))),conF=(k,a)=>[...siF(k),...noF(a)],
+  /* al borrar solo se queda si ese día es festivo en el calendario; si no, se puso por error y se borra */
+  delF=k=>holName(k)?siF(k):[];
 function setS(k,arr){unKey(k);const d=S.days[k]||{s:[],note:''};d.s=[...arr];if(isEmpty(d))delete S.days[k];else S.days[k]=d;SM.add(monthKey(k));gQueue(k)}
 /* mantener pulsado un día: menú con borrar, copiar, cortar y pegar (como Shifter) */
 let DCL=null;const dNt=d=>dayNotes(d).map(x=>({t:x.t||'',al:[...(x.al||[])]})),setNt=(d,nt)=>{delete d.al;if(nt.length){d.nt=nt;d.note=nt.map(x=>x.t).filter(Boolean).join('\n')}else{delete d.nt;d.note=''}};
 function dayPut(k,l,f){unBegin(l);unKey(k);const d=S.days[k]?JSON.parse(JSON.stringify(S.days[k])):{s:[],note:''};d.s=d.s||[];const r=f(d)||d;if(isEmpty(r))delete S.days[k];else S.days[k]=r;SM.add(monthKey(k));gQueue(k);unEnd();render()}
 function dayMenuX(){const m=$('dMenu');if(!m)return false;m.remove();document.querySelectorAll('.cell.lp').forEach(x=>x.classList.remove('lp'));return true}
-function dayMenu(k,cell){dayMenuX();if($('ov').hidden===false)return;const d=S.days[k],hs=!!(d&&(d.s||[]).length),hn=!!(d&&dayNotes(d).length),any=!!d&&!isEmpty(d),dt=kd(k),nc=CLIP?CLIP.length:0,fe=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+String(dt.getFullYear()).slice(2);
-  const m=document.createElement('div');m.id='dMenu';m.innerHTML=`<div class="dm" role="menu" aria-label="Opciones del ${fe}"><b>${fe}</b>${[['del','Borrar',any],['delS','Borrar turnos, mantener notas',hs],['delN','Borrar notas',hn],['copy','Copiar',any],['cut','Cortar',any],['paste',nc>1?'Pegar ('+nc+' días)':'Pegar',nc>0]].map(([a,t,on])=>`<button type="button" role="menuitem" data-a="${a}" ${on?'':'disabled'}>${t}</button>`).join('')}</div>`;
+function dayMenu(k,cell){dayMenuX();if($('ov').hidden===false)return;const d=S.days[k],hs=!!(d&&(d.s||[]).length>delF(k).length),hn=!!(d&&dayNotes(d).length),any=!!d&&!isEmpty({...d,s:noF(d.s)}),anyB=!!d&&!isEmpty({...d,s:(d.s||[]).slice(delF(k).length)}),dt=kd(k),nc=CLIP?CLIP.length:0,fe=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+String(dt.getFullYear()).slice(2);
+  const m=document.createElement('div');m.id='dMenu';m.innerHTML=`<div class="dm" role="menu" aria-label="Opciones del ${fe}"><b>${fe}</b>${[['del','Borrar',anyB],['delS','Borrar turnos, mantener notas',hs],['delN','Borrar notas',hn],['copy','Copiar',any],['cut','Cortar',any],['paste',nc>1?'Pegar ('+nc+' días)':'Pegar',nc>0]].map(([a,t,on])=>`<button type="button" role="menuitem" data-a="${a}" ${on?'':'disabled'}>${t}</button>`).join('')}</div>`;
   document.body.appendChild(m);cell.classList.add('lp');const b=m.firstChild,r=cell.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,W=innerWidth,H=innerHeight;
   b.style.left=Math.max(10,Math.min(W-w-10,r.left+r.width/2-w/2))+'px';b.style.top=Math.max(10,r.bottom+6+h<H-10?r.bottom+6:r.top-h-6>10?r.top-h-6:(H-h)/2)+'px';
   m.onclick=e=>{const q=e.target.closest('[data-a]');if(!q){if(e.target===m)dayMenuX();return}const a=q.dataset.a;dayMenuX();
-    if(a==='copy'||a==='cut'){const c=JSON.parse(JSON.stringify(d));if(a==='copy'){delete c.ph;delete c.ch}DCL=c;CLIP=[[...(c.s||[])]];if(a==='cut')dayPut(k,'Cortado. Mantén pulsado otro día para pegar',()=>({s:[],note:''}));else{buzz();undoBar('Copiado. Mantén pulsado otro día para pegar',false,4000)}}
-    else if(a==='del')dayPut(k,'Día borrado',()=>({s:[],note:''}));
-    else if(a==='delS')dayPut(k,'Turnos borrados',x=>{x.s=[];delete x.x});
+    if(a==='copy'||a==='cut'){const c=JSON.parse(JSON.stringify(d)),fk=siF(k);c.s=noF(c.s);if(a==='copy'){delete c.ph;delete c.ch}DCL=c;CLIP=[[...(c.s||[])]];if(a==='cut')dayPut(k,'Cortado. Mantén pulsado otro día para pegar',()=>({s:fk,note:''}));else{buzz();undoBar('Copiado. Mantén pulsado otro día para pegar',false,4000)}}
+    else if(a==='del')dayPut(k,'Día borrado',()=>({s:delF(k),note:''}));
+    else if(a==='delS')dayPut(k,'Turnos borrados',x=>{x.s=delF(k);delete x.x});
     else if(a==='delN')dayPut(k,'Notas borradas',x=>setNt(x,[]));
-    else if(!DCL){unBegin('Pegados '+CLIP.length+' días');CLIP.forEach((arr,i)=>setS(addD(k,i),arr.filter(sh)));unEnd();render()}
-    else dayPut(k,'Pegado',x=>{const c=JSON.parse(JSON.stringify(DCL)),st=(c.s||[]).filter(sh);if(st.length){x.s=st;if(c.x)x.x=c.x;else delete x.x}
+    else if(!DCL){unBegin('Pegados '+CLIP.length+' días');CLIP.forEach((arr,i)=>setS(addD(k,i),conF(addD(k,i),arr.filter(sh))));unEnd();render()}
+    else dayPut(k,'Pegado',x=>{const c=JSON.parse(JSON.stringify(DCL)),st=(c.s||[]).filter(sh);if(st.length){x.s=conF(k,st);if(c.x)x.x=c.x;else delete x.x}
       /* lo que ya hubiera de notas e iconos en el día no se pierde */
       const nt=dNt(x);dNt(c).forEach(n=>{if(!nt.some(o=>o.t===n.t))nt.push(n)});setNt(x,nt);if(c.ic)x.ic=[...new Set([...(x.ic||[]),...c.ic])].slice(0,Math.max(4,(x.ic||[]).length));if(c.ph&&!x.ph)x.ph=c.ph;if(c.ch&&!x.ch)x.ch=c.ch})}}
 {let t=null,x0=0,y0=0,held=false;const g=$('grid'),off=()=>{clearTimeout(t);t=null},open=c=>{off();if(!c.isConnected)c=g.querySelector('[data-k="'+c.dataset.k+'"]');if(!c||$('dMenu'))return;held=true;buzz();dayMenu(c.dataset.k,c)};
@@ -793,15 +797,15 @@ function openRange(k){V.sel=[k,k];renderMonth();
   $('rgA').onchange=$('rgB').onchange=upd;upd();
   $('ovB').querySelector('.rg').onclick=e=>{const b=e.target.closest('[data-as]');if(!b)return;const[a,z]=rng(),id=b.dataset.as,two=$('rg2').checked;unBegin('Turno puesto');
     each(a,z,k2=>{const cur=(S.days[k2]||{}).s||[];setS(k2,two?(cur.includes(id)?cur:[...cur,id].slice(-2)):[id])});unEnd();renderMonth();msg('Turno puesto en '+(spanD(a,z)+1)+' días.')};
-  const repeat=(times,until)=>{unBegin('Rango repetido');const[a,z]=rng(),L=spanD(a,z)+1,pat=[];each(a,z,k2=>pat.push([...((S.days[k2]||{}).s||[])]));let n=0;
-    for(let r=1;times?r<=times:true;r++){let stop=false;for(let i=0;i<L;i++){const t=addD(a,r*L+i);if(until&&t>until){stop=true;break}setS(t,pat[i]);n++}if(stop||r>400)break}
+  const repeat=(times,until)=>{unBegin('Rango repetido');const[a,z]=rng(),L=spanD(a,z)+1,pat=[];each(a,z,k2=>pat.push(noF((S.days[k2]||{}).s)));let n=0;
+    for(let r=1;times?r<=times:true;r++){let stop=false;for(let i=0;i<L;i++){const t=addD(a,r*L+i);if(until&&t>until){stop=true;break}setS(t,conF(t,pat[i]));n++}if(stop||r>400)break}
     unEnd();renderMonth();msg('Repetido: '+n+' días rellenados.')};
   $('ovB').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>repeat(+b.dataset.rep));
   $('rgUgo').onclick=()=>{const u=$('rgU').value;if(!u||u<=rng()[1]){msg('Elige una fecha posterior al rango.');return}repeat(0,u)};
-  const copy=cut=>{unBegin('Turnos cortados');const[a,z]=rng();CLIP=[];DCL=null;each(a,z,k2=>{CLIP.push([...((S.days[k2]||{}).s||[])]);if(cut)setS(k2,[])});unEnd();renderMonth();upd();msg((cut?'Cortados ':'Copiados ')+CLIP.length+' días. Elige otro «Desde» y pulsa PEGAR.')};
+  const copy=cut=>{unBegin('Turnos cortados');const[a,z]=rng();CLIP=[];DCL=null;each(a,z,k2=>{CLIP.push(noF((S.days[k2]||{}).s));if(cut)setS(k2,siF(k2))});unEnd();renderMonth();upd();msg((cut?'Cortados ':'Copiados ')+CLIP.length+' días. Elige otro «Desde» y pulsa PEGAR.')};
   $('rgCut').onclick=()=>copy(true);$('rgCopy').onclick=()=>copy(false);
-  $('rgPaste').onclick=()=>{if(!CLIP){msg('Primero copia o corta unos días.');return}const a=rng()[0];unBegin('Turnos pegados');CLIP.forEach((arr,i)=>setS(addD(a,i),arr.filter(sh)));unEnd();renderMonth();msg('Pegados '+CLIP.length+' días desde el '+kd(a).toLocaleDateString('es-ES')+'.')};
-  $('rgDel').onclick=()=>{const[a,z]=rng();unBegin('Turnos borrados');each(a,z,k2=>{if(S.days[k2])setS(k2,[])});unEnd();renderMonth();msg('Turnos borrados (las notas se mantienen).')};
+  $('rgPaste').onclick=()=>{if(!CLIP){msg('Primero copia o corta unos días.');return}const a=rng()[0];unBegin('Turnos pegados');CLIP.forEach((arr,i)=>setS(addD(a,i),conF(addD(a,i),arr.filter(sh))));unEnd();renderMonth();msg('Pegados '+CLIP.length+' días desde el '+kd(a).toLocaleDateString('es-ES')+'.')};
+  $('rgDel').onclick=()=>{const[a,z]=rng();unBegin('Turnos borrados');each(a,z,k2=>{if(S.days[k2])setS(k2,delF(k2))});unEnd();renderMonth();msg('Turnos borrados (las notas se mantienen).')};
   $('rgDay').onclick=()=>{const a=rng()[0];close();openDay(a)};
   $('rgG').onclick=async()=>{if(gBusy){msg('Ya hay un envío en marcha.');return}const[a,z]=rng(),ks=[];each(a,z,k2=>ks.push(k2));gBusy=true;
     try{const n=await gRun(ks,(i,m)=>msg('Enviando día '+i+' de '+m+'…'));msg(n?'Listo: '+n+' cambios enviados al calendario.':'El calendario ya estaba al día.')}catch(e){msg(gMsg(e))}gBusy=false};
