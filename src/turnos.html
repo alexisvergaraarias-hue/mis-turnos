@@ -745,9 +745,12 @@ function openDay(k){
 const UN=[];let UC=null,UT=null;
 const buzz=()=>{if(S.cfg.vib!==false)try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}};
 const unBegin=l=>{UC={l,d:{}}};const unKey=k=>{if(UC&&!(k in UC.d))UC.d[k]=S.days[k]?JSON.stringify(S.days[k]):null};
-const SM=new Set();function unEnd(quiet){if(SM.size){SM.forEach(m=>dirty.add(m));SM.clear();save()}const u=UC;UC=null;if(!u)return;for(const k in u.d)if((S.days[k]?JSON.stringify(S.days[k]):null)===u.d[k])delete u.d[k];if(!Object.keys(u.d).length)return;UN.push(u);if(UN.length>30)UN.shift();buzz();if($('palU'))$('palU').disabled=false;if(!quiet)undoBar(u.l,true)}
+/* aviso si lo que se acaba de poner deja dos turnos distintos sin un día libre en medio */
+function gapMsg(u){if(!gapOn())return'';const f=k=>workS(k).length===1?mySlotDay(k):null;for(const k of Object.keys(u.d).sort()){const o=u.d[k]?JSON.parse(u.d[k]).s:[],n=(S.days[k]||{}).s||[];if(String(o)===String(n))continue;
+  for(const[a,b]of[[addD(k,-1),k],[k,addD(k,1)]]){const x=f(a),y=f(b);if(x&&y&&x!==y)return'⚠ Sin día libre entre '+x+' ('+kd(a).getDate()+') y '+y+' ('+kd(b).getDate()+')'}}return''}
+const SM=new Set();function unEnd(quiet){if(SM.size){SM.forEach(m=>dirty.add(m));SM.clear();save()}const u=UC;UC=null;if(!u)return;for(const k in u.d)if((S.days[k]?JSON.stringify(S.days[k]):null)===u.d[k])delete u.d[k];if(!Object.keys(u.d).length)return;UN.push(u);if(UN.length>30)UN.shift();buzz();if($('palU'))$('palU').disabled=false;const g=gapMsg(u);if(g||!quiet)undoBar(g||u.l,true);else if($('undoB')&&/^⚠/.test($('undoB').textContent))$('undoB').hidden=true}
 function undoBar(t,b,ms){let e=$('undoB');if(!e){e=document.createElement('div');e.id='undoB';e.setAttribute('role','status');e.innerHTML='<span></span><button type="button">DESHACER</button>';document.body.appendChild(e);e.querySelector('button').onclick=undo}
-  e.querySelector('span').textContent=t;e.querySelector('button').hidden=!b;e.hidden=false;clearTimeout(UT);UT=setTimeout(()=>{e.hidden=true},ms||(b?7000:1800))}
+  e.querySelector('span').textContent=t;e.querySelector('button').hidden=!b;{const P=$('pal'),r=P&&V.mode==='pintar'?P.getBoundingClientRect():null;e.style.bottom=r&&r.height?Math.round(innerHeight-r.top+8)+'px':''}e.hidden=false;clearTimeout(UT);UT=setTimeout(()=>{e.hidden=true},ms||(b?7000:1800))}
 function undo(){const u=UN.pop();if(!u)return;for(const k in u.d){if(u.d[k])S.days[k]=JSON.parse(u.d[k]);else delete S.days[k];save(monthKey(k));gQueue(k)}buzz();render();if($('palU'))$('palU').disabled=!UN.length;undoBar('Deshecho',false)}
 /* ---------- editar rango (como Shifter) ---------- */
 let CLIP=null;const addD=(k,n)=>{const d=kd(k);d.setDate(d.getDate()+n);return dk(d)},spanD=(a,b)=>Math.round((kd(b)-kd(a))/864e5);
@@ -862,61 +865,68 @@ const SLOT=c=>{c=(c||'').toUpperCase().replace(/^[WF]/,'');return c==='M'?'Maña
 const SLH={'Mañana':[465,855],'Tarde':[945,1335],'Noche':[1320,1800],'Partido':[540,1200],'Guardia':[480,1920]};
 const shH=s=>{const a=toMin(s.start),b=toMin(s.end);return a==null||b==null?null:[a,b<=a?b+1440:b]};
 function codeH(c){if(c==null)return null;c=c.trim().toUpperCase();if(!c||c==='L')return[];const sl=SLOT(c);if(!sl)return false;
-  const w=(XMINE[c]||'').split('+').map(sh).filter(s=>s&&!isFest(s)&&shH(s)).map(shH);return w.length?w:[SLH[sl]]}
-function meH(k){const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean),W=workS(k).map(shH).filter(Boolean);if(W.length)return W;
+  const w=(XMINE[c]||'').split('+').map(sh).filter(s=>s&&!isFest(s)&&shH(s)).map(shH),r=w.length?w:[SLH[sl]];r.sl=sl;return r}
+/* regla del día libre: entre un ciclo y otro, mínimo un día libre (se puede quitar en Ajustes) */
+const gapOn=()=>S.cfg.gap!==false,wkH=h=>!!(h&&h.length);
+/* ¿el turno iv del día k queda pegado a un turno distinto, o une dos ciclos (join)? */
+function gapBad(get,k,iv,join){if(!gapOn())return false;const a=get(addD(k,-1)),b=get(addD(k,1));return[a,b].some(h=>wkH(h)&&h.sl&&iv.sl&&h.sl!==iv.sl)||!!(join&&wkH(a)&&wkH(b))}
+/* ¿los días D (que libraba) van con un ciclo suyo? Pegados a él o, si es otro turno, dejando justo un día libre */
+function edgeH(off,get,D,sl){const pa=addD(D[0],-1),pb=addD(D[D.length-1],1),a=off(pa),b=off(pb),mid=wkH(get(pa))&&wkH(get(pb));if(mid&&gapOn())return{no:'g'};
+  if(wkH(a)||wkH(b))return{ini:wkH(b)&&!wkH(a),fin:wkH(a),mid};
+  if(gapOn())for(const[x,q]of[[a,-2],[b,2]])if(x){const h=off(addD(q<0?D[0]:D[D.length-1],q));if(wkH(h)&&h.sl!==sl)return{sep:1,mid:false}}
+  return{no:a===null||b===null?'d':'l'}}
+function meH(k){const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean),W=workS(k).map(shH).filter(Boolean);if(W.length){W.sl=mySlotDay(k);return W}
   if(L.some(s=>isVac(s)||/baja|permiso|disposici|descanso/i.test(s.name)))return false;
   if(L.length&&!L.some(s=>dur(s)>0))return[];const c=myCode(k);if(c==null)return L.length?[]:null;return codeH(c)}
 /* ¿cabe el horario iv el día k con lo que hay alrededor? get(k) ya tiene hecho el cambio;
    off(k) es el cuadrante sin cambiar: el primer o último día libre se mira ahí */
 function fitH(get,k,iv,rest,off){let dud=false;for(let o=-2;o<=2;o++){if(!o)continue;const h=get(addD(k,o));if(h===null){if(Math.abs(o)===1)dud=true;continue}if(!h)continue;
     for(const x of h)for(const y of iv){const gap=o<0?y[0]-(x[1]+o*1440):x[0]+o*1440-y[1];if(gap<rest)return{no:'h'}}}
-  if(!off)return{dud};const p=off(addD(k,-1)),n=off(addD(k,1)),w=h=>!!(h&&h.length);
-  if(w(n))return{dud,ini:!w(p),mid:w(p)};if(w(p))return{dud,fin:true};return p===null||n===null?{no:'d'}:{no:'l'}}
+  if(gapBad(get,k,iv,!!off))return{no:'g'};return off?{dud,...edgeH(off,get,[k],iv.sl)}:{dud}}
 function swapFind(k){const T=S.team,mi=T.p.findIndex(p=>p[0]===T.me),grp=mi>=0?T.p[mi][2]:'',R=(S.cfg.rest??12)*60,A=meH(k),C={};if(!A||!A.length)return null;
   const co=kk=>C[kk]||(C[kk]=T.d[kk]?T.d[kk].split(','):0),hr=(i,kk)=>{const c=co(kk);return c?codeH(c[i]||''):null},mine={},me=kk=>kk in mine?mine[kk]:(mine[kk]=meH(kk));
-  const ex=(g,a,av,b,bv)=>x=>x===a?av:x===b?bv:g(x),ds=[],same=[],off=[],why={h:0,l:0,v:0};
+  const ex=(g,a,av,b,bv)=>x=>x===a?av:x===b?bv:g(x),ds=[],same=[],off=[],why={h:0,l:0,v:0,g:0};
   for(let o=1;o<=21;o++)for(const q of[o,-o]){const kk=addD(k,q);if(k>=TODAY&&kk<TODAY)continue;const m=me(kk);if(Array.isArray(m)&&!m.length&&co(kk))ds.push(kk)}
   T.p.forEach((p,i)=>{if(i===mi||p[2]!==grp)return;const c=co(k)[i]||'',B=codeH(c),g=x=>hr(i,x);if(B===false){why.v++;return}
     if(B.length){if(SLOT(c)===mySlotDay(k))return;const a=fitH(ex(me,k,B),k,B,R),b=fitH(ex(g,k,A),k,A,R);if(!a.no&&!b.no)same.push({p,sl:SLOT(c),dud:a.dud||b.dud});return}
     /* primero, sin devolución: ¿puede cogerme el turno? */
     const f=fitH(g,k,A,R,g);let back=[],best=f.no?null:f;
     for(const kk of ds){const H=g(kk);if(!H||!H.length)continue;const a=fitH(ex(g,k,A,kk,[]),k,A,R,g);if(a.no)continue;const b=fitH(ex(me,k,[],kk,H),kk,H,R,me);if(b.no)continue;if(!best)best=a;back.push({kk,sl:SLOT(co(kk)[i]),dud:a.dud||b.dud});if(back.length>=4)break}
-    if(!best){why[f.no==='h'?'h':'l']++;return}if(back.length)off.push({p,f:best,back:back.sort((x,y)=>x.kk<y.kk?-1:1)});else why.b=(why.b||0)+1});
+    if(!best){why[f.no==='h'||f.no==='g'?f.no:'l']++;return}if(back.length)off.push({p,f:best,back:back.sort((x,y)=>x.kk<y.kk?-1:1)});else why.b=(why.b||0)+1});
   off.sort((a,b)=>(b.f.ini||b.f.mid?1:0)-(a.f.ini||a.f.mid?1:0)||b.back.length-a.back.length);return{same,off,why}}
 /* Ciclo entero: mis días seguidos con el mismo turno, por un ciclo de igual número de días */
 function myCycle(k){const sl=mySlotDay(k);if(!sl)return null;const D=[k],go=q=>{for(let i=1;i<15;i++){const x=addD(k,q*i);if(mySlotDay(x)!==sl||(k>=TODAY&&x<TODAY))break;q<0?D.unshift(x):D.push(x)}};go(-1);go(1);return{D,sl}}
 function cycFind(k){const T=S.team,cy=myCycle(k);if(!cy)return null;const{D,sl}=cy,n=D.length,mi=T.p.findIndex(p=>p[0]===T.me),grp=mi>=0?T.p[mi][2]:'',R=(S.cfg.rest??12)*60,C={},M={},
     co=x=>C[x]||(C[x]=T.d[x]?T.d[x].split(','):0),hr=(i,x)=>{const c=co(x);return c?codeH(c[i]||''):null},cs1=(i,x)=>{const c=co(x);return c?SLOT(c[i]):null},me=x=>x in M?M[x]:(M[x]=meH(x)),w=h=>!!(h&&h.length);
-  const A=D.map(me);if(A.some(a=>!w(a)))return null;const out={D,sl,n,same:[],off:[],why:{h:0,l:0,v:0,m:0,b:0}};
+  const A=D.map(me);if(A.some(a=>!w(a)))return null;const out={D,sl,n,same:[],off:[],why:{h:0,l:0,v:0,m:0,b:0,g:0}};
   /* g con cambios; add = días que pasa a trabajar. Todos con su descanso y, si libraba, pegados a un ciclo suyo */
-  const chk=(g,ch,add,touch)=>{const get=x=>x in ch?ch[x]:g(x);let dud=false;for(const x of add){const f=fitH(get,x,ch[x],R);if(f.no)return f;dud=dud||f.dud}if(!touch)return{dud};
-    const pa=addD(add[0],-1),pb=addD(add[add.length-1],1),a=g(pa),b=g(pb);return w(a)||w(b)?{dud,fin:w(a),ini:w(b)&&!w(a),mid:w(get(pa))&&w(get(pb))}:{no:a===null||b===null?'d':'l'}};
+  const chk=(g,ch,add,touch)=>{const get=x=>x in ch?ch[x]:g(x);let dud=false;for(const x of add){const f=fitH(get,x,ch[x],R);if(f.no)return f;if(gapBad(get,x,ch[x]))return{no:'g'};dud=dud||f.dud}if(!touch)return{dud};return{dud,...edgeH(g,get,add,ch[add[0]].sl)}};
   const mk=(days,v)=>Object.fromEntries(days.map((x,j)=>[x,v?v[j]:[]]));
   T.p.forEach((p,i)=>{if(i===mi||p[2]!==grp)return;const g=x=>hr(i,x),B=D.map(g);if(B.some(b=>b===false)){out.why.v++;return}if(B.some(b=>b===null))return;
-    if(B.every(w)){const q=D.map(x=>cs1(i,x));if(q.every(x=>x===sl))return;const a=chk(me,mk(D,B),D),b=chk(g,mk(D,A),D);if(a.no||b.no)out.why.h++;else out.same.push({p,q,dud:a.dud||b.dud});return}
+    if(B.every(w)){const q=D.map(x=>cs1(i,x));if(q.every(x=>x===sl))return;const a=chk(me,mk(D,B),D),b=chk(g,mk(D,A),D);if(a.no||b.no)out.why[a.no==='g'||b.no==='g'?'g':'h']++;else out.same.push({p,q,dud:a.dud||b.dud});return}
     if(B.some(w)){out.why.m++;return}
     const f0=chk(g,mk(D,A),D,1);let best=f0.no?null:f0;const back=[];
     for(let o=-31;o<=31+n;o++){const x=addD(D[0],o),z=cs1(i,x);if(!z||cs1(i,addD(x,-1))===z)continue;const E=[x];while(E.length<=n&&cs1(i,addD(x,E.length))===z)E.push(addD(x,E.length));
       if(E.length!==n||(k>=TODAY&&x<TODAY)||E.some(y=>{const m=me(y);return!Array.isArray(m)||m.length}))continue;const H=E.map(g);
       const a=chk(g,{...mk(D,A),...mk(E)},D,1);if(a.no)continue;const b=chk(me,{...mk(D),...mk(E,H)},E,1);if(b.no)continue;best=best||a;
       back.push({E,sl:z,mid:b.mid,dud:a.dud||b.dud||co(addD(x,-1))===0||co(addD(x,n))===0,o:Math.abs(o)})}
-    if(!best){out.why[f0.no==='h'?'h':'l']++;return}if(!back.length){out.why.b++;return}out.off.push({p,f:best,back:back.sort((a,b)=>a.o-b.o).slice(0,4).sort((a,b)=>a.E[0]<b.E[0]?-1:1)})});
+    if(!best){out.why[f0.no==='h'||f0.no==='g'?f0.no:'l']++;return}if(!back.length){out.why.b++;return}out.off.push({p,f:best,back:back.sort((a,b)=>a.o-b.o).slice(0,4).sort((a,b)=>a.E[0]<b.E[0]?-1:1)})});
   out.off.sort((a,b)=>(a.f.mid?1:0)-(b.f.mid?1:0)||b.back.length-a.back.length);return out}
 const SLPL={'Mañana':'mañanas','Tarde':'tardes','Noche':'noches','Partido':'partidos','Guardia':'guardias'},slN=(n,sl)=>n+' '+(n===1?sl.toLowerCase():SLPL[sl]);
 const cycR=D=>{const a=kd(D[0]),b=kd(D[D.length-1]),f=(d,m)=>DIAS[d.getDay()].slice(0,3).toLowerCase()+' '+d.getDate()+(m?'/'+(d.getMonth()+1):'');return f(a,a.getMonth()!==b.getMonth())+' – '+f(b,1)};
 const swNm=p=>`<b>${esc(p[0])}</b> ${esc(p[1].split(' ')[0])}`;
 function cycHtml(r){const n=r.n,mio=slN(n,r.sl),w=r.why,rh=String(S.cfg.rest??12).replace('.',',');let h=`<p class="cyc"><b>Tu ciclo:</b> ${mio}, ${cycR(r.D)}</p>`;
   if(r.same.length)h+='<h5>Cambiaros el ciclo entero esos mismos días</h5>'+r.same.map(x=>{const c={};x.q.forEach(z=>c[z]=(c[z]||0)+1);const t=Object.entries(c).map(([z,m])=>slN(m,z)).join(' y ');return `<p>${swNm(x.p)}<i>Hace ${t}: tú harías lo suyo y esa persona tus ${SLPL[r.sl]}${x.dud?' *':''}</i></p>`}).join('');
-  if(r.off.length)h+=`<h5>Libra y puede hacer tus ${mio}</h5>`+r.off.map(x=>`<p>${swNm(x.p)}<i>${x.f.mid?'⚠ Se quedaría sin días libres entre sus turnos':x.f.ini?'Le toca hasta su último día libre':'Le toca desde su primer día libre'}${x.f.dud?' *':''}</i><i>Tú harías a cambio: ${x.back.map(b=>slN(n,b.sl)+' ('+cycR(b.E)+')'+(b.mid?' ⚠ sin días libres entre medias':'')+(b.dud?' *':'')).join(' · ')}</i></p>`).join('');
+  if(r.off.length)h+=`<h5>Libra y puede hacer tus ${mio}</h5>`+r.off.map(x=>`<p>${swNm(x.p)}<i>${x.f.sep?'Le queda un día libre entre su otro turno y este':x.f.mid?'⚠ Se quedaría sin días libres entre sus turnos':x.f.ini?'Le toca hasta su último día libre':'Le toca desde su primer día libre'}${x.f.dud?' *':''}</i><i>Tú harías a cambio: ${x.back.map(b=>slN(n,b.sl)+' ('+cycR(b.E)+')'+(b.mid?' ⚠ sin días libres entre medias':'')+(b.dud?' *':'')).join(' · ')}</i></p>`).join('');
   if(!r.same.length&&!r.off.length)h+='<p>No hay nadie de tu grupo con quien cambiar este ciclo entero.</p>';
-  const L=[w.h&&`${w.h} no ${w.h>1?'descansarían':'descansaría'} ${rh} h (o tú con su turno)`,w.l&&`${w.l} en mitad de sus días libres`,w.m&&`${w.m} ${w.m>1?'trabajan':'trabaja'} solo parte de esos días`,w.b&&`${w.b} sin un ciclo de ${n} días que darte`,w.v&&`${w.v} no ${w.v>1?'están disponibles':'está disponible'} esos días`].filter(Boolean);
+  const L=[w.h&&`${w.h} no ${w.h>1?'descansarían':'descansaría'} ${rh} h (o tú con su turno)`,w.g&&`${w.g} sin un día libre entre ciclos (o tú)`,w.l&&`${w.l} en mitad de sus días libres`,w.m&&`${w.m} ${w.m>1?'trabajan':'trabaja'} solo parte de esos días`,w.b&&`${w.b} sin un ciclo de ${n} días que darte`,w.v&&`${w.v} no ${w.v>1?'están disponibles':'está disponible'} esos días`].filter(Boolean);
   if(L.length)h+=`<p><i>Descartados: ${L.join(', ')}.</i></p>`;if(/ \*/.test(h))h+='<p><i>* Falta un día del cuadrante al lado (otro mes sin importar): comprueba el descanso.</i></p>';return h}
 function swapHtml(k){const T=S.team;if(k<TODAY||!T||!T.d[k]||!mySlotDay(k))return'';const c=cycFind(k),one=dayHtml(k);if(!c||c.n<2)return one&&`<details class="swap"><summary>🔁 ¿Con quién puedo cambiar? (${one.n})</summary>${one.h}</details>`;
   return `<details class="swap"><summary>🔁 ¿Con quién puedo cambiar? (${c.same.length+c.off.length})</summary>${cycHtml(c)}${one?`<details class="sw1"><summary>Cambiar solo este día (${one.n})</summary>${one.h}</details>`:''}</details>`}
 function dayHtml(k){const r=swapFind(k);if(!r)return'';const rh=S.cfg.rest??12,nm=p=>`<b>${esc(p[0])}</b> ${esc(p[1].split(' ')[0])}`,dd=x=>{const d=kd(x.kk);return DIAS[d.getDay()].slice(0,3).toLowerCase()+' '+d.getDate()+'/'+(d.getMonth()+1)+' '+x.sl+(x.dud?' *':'')},n=r.same.length+r.off.length;let h='';
   if(r.same.length)h+='<h5>Cambiaros el turno ese mismo día</h5>'+r.same.map(x=>`<p>${nm(x.p)}<i>Hace ${x.sl}: tú harías su turno y esa persona el tuyo${x.dud?' *':''}</i></p>`).join('');
-  if(r.off.length)h+='<h5>Libra y puede cogerte el turno</h5>'+r.off.map(x=>`<p>${nm(x.p)}<i>${x.f.mid?'Es su único día libre entre turnos':x.f.ini?'Es su último día libre':'Es su primer día libre'}${x.f.dud?' *':''}</i><i>Te lo puede devolver: ${x.back.map(dd).join(' · ')}</i></p>`).join('');
-  const w=r.why,L=[w.h&&`${w.h} no ${w.h>1?'descansarían':'descansaría'} ${String(rh).replace('.',',')} h`,w.l&&`${w.l} ${w.l>1?'están':'está'} en mitad de sus días libres`,w.b&&`${w.b} no ${w.b>1?'tienen':'tiene'} un día que devolverte`,w.v&&`${w.v} no ${w.v>1?'están disponibles':'está disponible'} esos días`].filter(Boolean);
+  if(r.off.length)h+='<h5>Libra y puede cogerte el turno</h5>'+r.off.map(x=>`<p>${nm(x.p)}<i>${x.f.sep?'Le queda un día libre entre su otro turno y este':x.f.mid?'Es su único día libre entre turnos':x.f.ini?'Es su último día libre':'Es su primer día libre'}${x.f.dud?' *':''}</i><i>Te lo puede devolver: ${x.back.map(dd).join(' · ')}</i></p>`).join('');
+  const w=r.why,L=[w.h&&`${w.h} no ${w.h>1?'descansarían':'descansaría'} ${String(rh).replace('.',',')} h`,w.g&&`${w.g} sin un día libre entre ciclos (o tú)`,w.l&&`${w.l} ${w.l>1?'están':'está'} en mitad de sus días libres`,w.b&&`${w.b} no ${w.b>1?'tienen':'tiene'} un día que devolverte`,w.v&&`${w.v} no ${w.v>1?'están disponibles':'está disponible'} esos días`].filter(Boolean);
   if(!n)h+='<p>Este día no hay nadie de tu grupo con quien cambiar.</p>';
   if(L.length)h+=`<p><i>Descartados: ${L.join(', ')}.</i></p>`;
   if(/ \*/.test(h))h+='<p><i>* Falta un día del cuadrante al lado (otro mes sin importar): comprueba el descanso.</i></p>';
@@ -1017,7 +1027,7 @@ function openCfg(page){
     +sG('Sonido del móvil',sT('sOn','Cambiar el sonido con mis turnos',c.son&&c.son.on)+`<div id="sOnB">${sS('sIni','Al empezar',['no','normal','vibrar','silencio'].map(k=>[k,SONN[k]]),c.son?.ini||'no')}${sS('sFin','Al terminar',['no','normal','vibrar','silencio'].map(k=>[k,SONN[k]]),c.son?.fin||'no')}</div>`+(A&&Android.dndOk?'<div id="sDnd"></div>':''),A?'Cada turno puede tener su propio sonido en Tipos de turno. Los que no tienen horario no cambian nada.':'Solo funciona en la app del móvil.')
     +sG('Vibración',sT('vVib','Vibrar al poner o quitar turnos',c.vib!==false)))
   +pg('exc',sG('',sA('xOpen','Importar un cuadrante','Eliges el archivo .xlsx y quién eres')+(S.lastImport?sA('xUndo','Deshacer la última importación','Tus notas se conservan'):''),'Lee la hoja «CUADRANTE» y pone tus turnos en el calendario. También guarda los de tus compañeros para ver con quién coincides.'))
-  +pg('hor',sG('',sN('id="cT" step="0.5"','Horas al año',+c.target||'','h','Las de tu convenio')+sN('id="cV" step="1"','Vacaciones',+c.vac||'','días')+sN('id="cRe" step="0.5"','Descanso entre turnos',c.rest??12,'h','El mínimo para poder cambiar un turno'),'Sirven para el Saldo anual del Resumen. Las vacaciones usadas se cuentan solas: cada día con el turno Vacaciones. El descanso se usa en «¿Con quién puedo cambiar?», al tocar un día.'))
+  +pg('hor',sG('',sN('id="cT" step="0.5"','Horas al año',+c.target||'','h','Las de tu convenio')+sN('id="cV" step="1"','Vacaciones',+c.vac||'','días')+sN('id="cRe" step="0.5"','Descanso entre turnos',c.rest??12,'h','El mínimo para poder cambiar un turno')+sT('cGp','Un día libre entre ciclos',c.gap!==false,'Para pasar de un turno a otro distinto'),'Sirven para el Saldo anual del Resumen. Las vacaciones usadas se cuentan solas: cada día con el turno Vacaciones. El descanso y el día libre se usan en «¿Con quién puedo cambiar?», y la app te avisa si pones dos turnos distintos seguidos.'))
   +pg('nom',sG('',sF('nPdf','Importar una nómina en PDF','application/pdf,.pdf','Rellena los datos de abajo')+'<div id="nImp" class="sn in"></div>','Las noches, los fines de semana y los festivos los cuenta la app con tus turnos.')
     +sG('Sueldo fijo al mes',nI('base','Salario base','€')+nI('conv','Plus convenio','€')+nI('com','Ayuda comida (especie)','€')+nI('seg','Seguro de vida (especie)','€'))
     +sG('Antigüedad',sR('Fecha de alta',`<input type="date" id="nAlta" value="${esc(n.alta||'')}">`)+nI('ant','Importe por tramo','€')+sS('nPer','Cada tramo dura',[[2,'2 años'],[3,'3 años (trienio)'],[4,'4 años'],[5,'5 años (quinquenio)']],+n.per||3)+'<p class="sn in" id="nAntI"></p>')
@@ -1086,7 +1096,7 @@ function openCfg(page){
     c.thc=$('cThC').checked;if(th!==th0){c.theme=th;if(c.thc){themeShiftColors(th);col=true}th0=th}c.thn=thn;c.dark=fo==='auto'?$('vDk').value:fo;c.dk0=$('vD0').value||'21:00';c.dk1=$('vD1').value||'07:00';
     c.fs=+$('vFs').value;c.past=$('vPast').checked;c.frs=$('vFrs').checked;c.frw=$('vFrw').checked;c.icst=$('vIc').querySelector('.on').dataset.v;c.vib=$('vVib').checked;
     if($('upAuto'))c.upAuto=$('upAuto').checked;c.son={on:$('sOn').checked,ini:$('sIni').value,fin:$('sFin').value};
-    c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=num(i.value));c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.target=num($('cT').value);c.vac=num($('cV').value);c.rest=$('cRe').value===''?12:Math.min(48,num($('cRe').value));delete c.vacIds;
+    c.nom=c.nom||{};document.querySelectorAll('.nomI').forEach(i=>c.nom[i.dataset.k]=num(i.value));c.nom.alta=$('nAlta').value;c.nom.per=+$('nPer').value||3;c.target=num($('cT').value);c.vac=num($('cV').value);c.gap=$('cGp').checked;c.rest=$('cRe').value===''?12:Math.min(48,num($('cRe').value));delete c.vacIds;
     if($('mcL')){c.mcal=MCD.map(x=>({...x}));c.mcv=$('mcV').value}if($('scL'))c.scal=SCD.map(x=>({...x,n:String(x.n||'').trim()||'Calendario'}));
     if(JSON.stringify([c.scal,c.mcal])!==q0){SCR=null;SCJ='';SCEV={};setTimeout(()=>scSync(true),200)}
     if(JSON.stringify(c)!==b0||col){save('cfg');renderPal();render();if(c.wx+JSON.stringify(c.wloc)!==w0)wxLoad(true)}
