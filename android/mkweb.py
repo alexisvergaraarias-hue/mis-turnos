@@ -13,7 +13,7 @@ window.__back=function(){if(askX()||dayMenuX())return true;if(!$('ov').hidden){s
 function nativeBars(){try{if(!(window.Android&&Android.bar))return;const dark=matchMedia('(prefers-color-scheme: dark)').matches;Android.bar('#3d4650',dark?'#1d2226':'#ffffff',dark?0:0x10)}catch(e){}}
 let _ns='';function nativeSched(){try{if(!(window.Android&&Android.schedule))return;const L=[],m=+S.cfg.grem,now=Date.now();
   if(m>0){const end=now+40*864e5;for(const k of Object.keys(S.days).sort()){for(const s of workS(k)){const t=times(k,s);if(!t)continue;const at=t[0].getTime()-m*60000;if(at>now&&at<end)L.push({t:at,k:'turno',title:'Turno: '+s.name,text:'Empieza a las '+s.start+(s.end?' · termina a las '+s.end:'')})}}}
-  {const e2=now+40*864e5;for(const k of Object.keys(S.days)){const d=S.days[k];dayNotes(d).forEach(n=>(n.al||[]).forEach(a=>{const at=new Date(k+'T'+a).getTime();if(at>now&&at<e2)L.push({t:at,k:'turno',title:'⏰ Nota del '+kd(k).toLocaleDateString('es-ES',{day:'numeric',month:'short'}),text:(n.t||'Recordatorio')+' · '+a})}))}}
+  {const e2=now+40*864e5;for(const k of Object.keys(S.days)){const d=S.days[k];dayNotes(d).forEach(n=>(n.al||[]).forEach(a=>{let at=new Date(k+'T'+a).getTime();if(n.b&&at<=now){const y=new Date().getFullYear();for(const q of[y,y+1]){const z=new Date(q+k.slice(4)+'T'+a).getTime();if(z>now){at=z;break}}}if(at>now&&at<e2)L.push({t:at,k:'turno',title:n.b?'🎂 Hoy es el cumpleaños':'⏰ Nota del '+kd(k).toLocaleDateString('es-ES',{day:'numeric',month:'short'}),text:(n.t||'Recordatorio')+' · '+a})}))}}
   L.sort((a,b)=>a.t-b.t);const j=JSON.stringify(L.slice(0,55));if(j!==_ns){_ns=j;Android.schedule(j)}}catch(e){}}
 if(window.Android){applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme());
   
@@ -23,6 +23,6 @@ rep("renderPal();render();wxLoad();", extra+"renderPal();render();nativeSched();
 # reprogramar avisos tras cada guardado
 rep("function save(mk){\n  persist();if(bkHas())","function save(mk){\n  clearTimeout(window.__nt);window.__nt=setTimeout(()=>{try{nativeSched()}catch(e){}},300);\n  persist();if(bkHas())")
 # textos de ajustes en Android
-s=s.replace('<script>\n{','<script>window.__APPV={code:61,name:"4.30"};</script>\n<script>\n{',1)
+s=s.replace('<script>\n{','<script>window.__APPV={code:62,name:"4.31"};</script>\n<script>\n{',1)
 open('app/assets/www/index.html','w').write(s)
 print('ok')
