@@ -552,6 +552,16 @@
 
     iget-object v0, p0, Lcom/alex/misturnos/MainActivity;->web:Landroid/webkit/WebView;
 
+    new-instance v1, Lcom/alex/misturnos/media/Med;
+
+    invoke-direct {v1, p0, v0}, Lcom/alex/misturnos/media/Med;-><init>(Landroid/app/Activity;Landroid/webkit/WebView;)V
+
+    const-string v2, "Med"
+
+    invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->addJavascriptInterface(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/alex/misturnos/MainActivity;->web:Landroid/webkit/WebView;
+
     invoke-virtual {p0, v0}, Lcom/alex/misturnos/MainActivity;->setContentView(Landroid/view/View;)V
 
     .line 10
