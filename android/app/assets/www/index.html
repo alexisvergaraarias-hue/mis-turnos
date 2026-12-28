@@ -26,7 +26,7 @@ header{background:var(--bar);color:#fff;position:sticky;top:0;z-index:5}
 /* una sola frase: «Hoy, 28 de enero 2027» y debajo lo que toca. Altura fija; solo cambia el tamaño de la letra */
 .top{height:66px;overflow:hidden;max-width:900px;margin:auto;padding:5px 12px 0;display:flex;flex-direction:column}
 .hl{display:flex;align-items:center;height:36px;gap:7px;white-space:nowrap;font-size:28px;line-height:1}.hl button{font-size:1em;font-weight:700;line-height:36px;height:36px;min-height:0;padding:0;color:inherit;white-space:nowrap;flex:none}
-.hl h1{font-size:1em;flex:none}.hl .tabs{display:flex;flex:none;gap:7px;margin-left:auto}#hNow{color:inherit}.hl.hoy{justify-content:flex-start}.hl.hoy .tabs{margin-left:0}
+.hl button.mt{height:1.22em;line-height:1.2em;padding:0 .28em;border-radius:.32em}.hd{display:inline-block;font-style:normal;font-size:.8em;line-height:1.5em;height:1.5em;min-width:1.5em;padding:0 .28em;border-radius:99px;text-align:center;vertical-align:.06em;background:var(--hoy,var(--teal));color:var(--hoyInk,#fff);box-shadow:0 0 0 2px var(--hoyR,transparent)}.hl h1{font-size:1em;flex:none}.hl .tabs{display:flex;flex:none;gap:7px;margin-left:auto}#hNow{color:inherit}.hl.hoy{justify-content:flex-start}.hl.hoy .tabs{margin-left:0}
 #hSt{display:block;height:23px;min-height:0;line-height:21px;font:500 15px Inter,system-ui,sans-serif;color:inherit;text-align:left;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}#hSt i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--nowC);margin-right:7px;vertical-align:-1px}#hSt i[hidden]{display:none}
 .top small .hm{color:var(--hm,#ffcf33)}.top small .hy{color:var(--hy,#7fe3ff)}
 .top small{font-size:clamp(12px,3.4vw,14px);opacity:.95;display:block;font-family:inherit;font-weight:600;margin-top:2px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis}
@@ -371,7 +371,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:64,name:"4.33"};</script>
+<script>window.__APPV={code:65,name:"4.34"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -548,7 +548,15 @@ const isDk=i=>!!i&&parseInt(THEMES[i][5].slice(1,3),16)<80;
 function nightOn(){const c=S.cfg;if(c.dark==='on')return true;if(c.dark==='sys'){try{if(window.Android&&Android.night)return !!Android.night()}catch(e){}return matchMedia('(prefers-color-scheme: dark)').matches}
   if(c.dark==='hora'){const d=new Date(),n=d.getHours()*60+d.getMinutes(),a=toMin(c.dk0),b=toMin(c.dk1);if(a==null||b==null)return false;return a<=b?n>=a&&n<b:n>=a||n<b}return false}
 /* color para marcar hoy: el de la plantilla si se ve bien sobre las casillas; si no, el de la cabecera o el de la letra */
-function hoyCol(i){const t=THEMES[i],r=document.documentElement.style;if(!t)return;const L=c=>lum(rgb('#'+hx6(c))),C=(a,b)=>{a=L(a);b=L(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},c=[t[13],t[3],t[12],t[7]].find(x=>C(x,t[6])>=2.6&&C(x,t[9])>=1.25)||[t[13],t[3],t[7]].find(x=>C(x,t[6])>=2.6)||t[7];r.setProperty('--hoy',c);r.setProperty('--hoyInk',C(c,'#ffffff')>=3?'#fff':'#111')}
+/* color de cada mes según la época: hielo, violeta de invierno, brotes, flor de cerezo, hierba, sol, verano, calor, vendimia, calabaza, castaña y nieve.
+   Se aclara u oscurece lo justo para leerse sobre el fondo */
+const MESC=[[210,90,76],[262,85,79],[150,58,60],[336,92,79],[100,60,58],[54,100,58],[33,100,58],[4,95,68],[304,48,74],[20,82,60],[32,28,68],[180,62,66]];
+const ctr=(a,b)=>{a=lum(rgb(a));b=lum(rgb(b));return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+const hslX=(h,s,l)=>{s/=100;l/=100;const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
+function mesCol(m,bg){const[h,s,l]=MESC[m],dk=lum(rgb(bg))<.3;for(let q=l;q>=6&&q<=95;q+=dk?2:-2){const c=hslX(h,s,q);if(ctr(c,bg)>=(dk?4.5:4))return c}return dk?'#ffffff':'#111111'}
+/* en cabeceras de tono medio los colores se quedarían casi blancos: ahí el mes va en una etiqueta de su color */
+const mesTag=bg=>{const b=lum(rgb(bg));return b<.36&&MESC.some((x,m)=>{const c=mesCol(m,bg),L=lum(rgb(c)),o=lum(rgb(hslX(...x)));return L-o>.17||ctr(c,bg)<4})};
+function hoyCol(i){const t=THEMES[i],r=document.documentElement.style;if(!t)return;const L=c=>lum(rgb('#'+hx6(c))),C=(a,b)=>{a=L(a);b=L(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)},c=[t[13],t[3],t[12],t[7]].find(x=>C(x,t[6])>=2.6&&C(x,t[9])>=1.25)||[t[13],t[3],t[7]].find(x=>C(x,t[6])>=2.6)||t[7];r.setProperty('--hoy',c);r.setProperty('--hoyInk',C(c,'#ffffff')>=3?'#fff':'#111');r.setProperty('--hoyR',C(c,t[3])<1.7?'#'+hx6(t[4]):'transparent')}
 function hsl(h){h=String(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];
   const q=d/(1-Math.abs(2*l-1)),t=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[Math.round(t*60),q,l]}
 const h2x=(h,q,l)=>{const a=q*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
@@ -592,7 +600,7 @@ function renderMonth(){scRead();bdMap();const fz=+S.cfg.fs||1;document.body.clas
   $('grid').innerHTML=h;
 }
 function setHdr(){const T=q=>document.querySelector('.tabs [data-tab='+q+']'),m=T('mes'),a=T('anio');m.textContent=othM(new Date())?MES[V.m].replace(/^./,c=>c.toUpperCase()):MES[V.m].toLowerCase();a.textContent=V.y;m.setAttribute('aria-label','Mes: '+MES[V.m]);a.setAttribute('aria-label','Año: '+V.y);
-  const b=rgb(THEMES[CUR][3]),c=(x,y)=>{x=lum(x);y=lum(y);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},P=[['#ffd12e','#4cc9ff'],['#ffe45c','#a6ecff'],['#fff07a','#c9f3ff'],['#b3140f','#0a4fc0'],['#8f1212','#0b3f8a'],['#4a0505','#04204d']].map(p=>[Math.min(c(rgb(p[0]),b),c(rgb(p[1]),b)),p]),g=P.find(x=>x[0]>=4)||P.sort((x,y)=>y[0]-x[0])[0];m.style.color=g[1][0];a.style.color=g[1][1];setNow();fitHdr()}
+  const t=THEMES[CUR];{const B='#'+hx6(t[3]),g=mesTag(B);m.classList.toggle('mt',g);m.style.background=g?hslX(...MESC[V.m]):'';m.style.color=g?'#1b1b1b':mesCol(V.m,B)}a.style.color='#'+hx6(t[4]);setNow();fitHdr()}
 function fitHdr(){const h=document.querySelector('.hl'),w=()=>[...h.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)+7;for(let f=30;f>=13;f-=.5){h.style.fontSize=f+'px';if(w()<=h.clientWidth)return}}
 /* ---------- estado de ahora mismo (arriba a la izquierda) ---------- */
 /* turnos con horas de un día; un «Festivo» junto a «Libre» o «Vacaciones» no es trabajar */
@@ -616,7 +624,7 @@ function nowSt(T){const t=dk(T),ev=[],off=k=>{if(nowW(k).length)return false;con
 /* al mirar otro mes: lo que hay en ese mes y cómo volver */
 function monSt(y,m){let c=0;for(let k=dk(new Date(y,m,1)),t=dk(new Date(y,m+1,0));k<=t;k=addD(k,1))c+=nowW(k).length;const h=Math.round(stats(dk(new Date(y,m,1)),dk(new Date(y,m+1,0))).tm/60);return{a:'‹ Hoy',b:c?c+(c>1?' turnos':' turno')+(h?' · '+h+' h':'')+' en '+MES[m].toLowerCase():'Sin turnos en '+MES[m].toLowerCase(),o:1}}
 const othM=T=>V.y!==T.getFullYear()||V.m!==T.getMonth();
-let _now='';function setNow(){try{const T=new Date(),r=othM(T)?monSt(V.y,V.m):nowSt(T),e=$('hNow'),j=[r.a,r.b,r.s?nb(r.s):''].join('|');if(j===_now)return false;_now=j;const q=$('hSt');e.textContent=r.a;q.lastElementChild.textContent=r.b||'';q.firstElementChild.hidden=!r.s;q.style.setProperty('--nowC',r.s?nb(r.s):'transparent');document.querySelector('.hl').classList.toggle('hoy',!r.o);e.setAttribute('aria-label',r.o?'Volver a hoy':r.a+' '+MES[T.getMonth()]+'. '+r.b+'. Ver hoy');return true}catch(x){return false}}
+let _now='';function setNow(){try{const T=new Date(),r=othM(T)?monSt(V.y,V.m):nowSt(T),e=$('hNow'),j=[r.a,r.b,r.s?nb(r.s):''].join('|');if(j===_now)return false;_now=j;const q=$('hSt');e.innerHTML=r.o?esc(r.a):'Hoy, <i class="hd">'+T.getDate()+'</i> de';q.lastElementChild.textContent=r.b||'';q.firstElementChild.hidden=!r.s;q.style.setProperty('--nowC',r.s?nb(r.s):'transparent');document.querySelector('.hl').classList.toggle('hoy',!r.o);e.setAttribute('aria-label',r.o?'Volver a hoy':r.a+' '+MES[T.getMonth()]+'. '+r.b+'. Ver hoy');return true}catch(x){return false}}
 const nowTick=()=>{if(!document.hidden&&setNow())fitHdr()};setInterval(nowTick,20000);document.addEventListener('visibilitychange',nowTick);
 $('hNow').onclick=$('hSt').onclick=()=>{const d=new Date(),o=othM(d);V.y=V.ry=d.getFullYear();V.m=V.rmo=d.getMonth();if(o){render();if(V.tab==='mes')anim($('grid'),'inR');return}setTab('mes');openView(dk(d))};
 try{document.fonts.addEventListener('loadingdone',()=>fitHdr())}catch(e){}addEventListener('resize',()=>fitHdr());
@@ -858,7 +866,7 @@ const argb=h=>{h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map
 let _wj='';function pushWidget(){try{if(!(window.Android&&Android.widget))return;
   const th=THEMES[CUR],bar=th?th[3]:'#3d4650',bi=th?th[4]:'#ffffff',bgO=th?th[5]:'#eef1f3',panel=th?th[6]:'#ffffff',ink=th?th[7]:'#14181b',mut=th?th[8]:'#9aa4ad',line=th?th[9]:'#2b3136',acc=th?th[12]:'#e8251a';
   const hx=h=>{h=String(h).replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return h},L=(()=>{const h=hx(bar);return (0.299*parseInt(h.slice(0,2),16)+0.587*parseInt(h.slice(2,4),16)+0.114*parseInt(h.slice(4,6),16))/255})();
-  const cM=L>0.6?'#c62828':'#ffcf33',cY=L>0.6?'#1565c0':'#7fe3ff',tm=new Date(now);tm.setDate(tm.getDate()+1);
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);
   const lab=s=>s?(gTitle(s)||s.name)+(s.start?' '+s.start:''):'—',fst=k=>workS(k)[0]||sh(((S.days[k]||{}).s||[])[0]),td=fst(TODAY),tw=fst(dk(tm));
   const sub='Hoy: '+lab(td)+' · Mañana: '+lab(tw),months=[];
   for(let o=-1;o<=12;o++){const f=new Date(now.getFullYear(),now.getMonth()+o,1),y=f.getFullYear(),m=f.getMonth(),off=(f.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+nd)/7),c=[];
@@ -868,7 +876,7 @@ let _wj='';function pushWidget(){try{if(!(window.Android&&Android.widget))return
       const num=hn?`<font color="${acc}"><b>${d.getDate()}</b></font>`:k===TODAY?`<b><u>${d.getDate()}</u></b>`:`<b>${d.getDate()}</b>`;
       const ab=[s0,s1].filter(Boolean).map(s=>esc(s.abbr.replace(/\n/g,' '))).join('<br>');
       c.push({t:num+(ab?'<br>'+ab:''),b:argb(s0?nb(s0):panel),f:argb(s0?nf(s0):ink)})}
-    months.push({t:`<font color="${cM}">${MES[m].replace(/^./,x=>x.toUpperCase())}</font> <font color="${cY}">${y}</font>`,u:sub,r:rows,c})}
+    months.push({t:`<font color="${mesCol(m,'#'+hx6(bar))}">${MES[m].replace(/^./,x=>x.toUpperCase())}</font> <font color="${'#'+hx6(bi)}">${y}</font>`,u:sub,r:rows,c})}
   const j=JSON.stringify({hb:argb(bar),hf:argb(bi),ln:argb(line),s:1,m:months});
   if(j!==_wj){_wj=j;Android.widget(j)}}catch(e){}}
 /* ---------- actualizaciones (APK, desde GitHub) ---------- */
@@ -1233,7 +1241,7 @@ function renderYear(){setHdr('Año',V.y);
       if(a&&b)st=`background:linear-gradient(${nb(a)} 60%,${nb(b)} 60%);color:${nf(a)}`;else if(a)st=`background:${nb(a)};color:${nf(a)}`;
       const hn=holName(K(V.y,m,d));c+=`<span style="${esc(st)}${hn?';font-weight:800;box-shadow:inset 0 0 0 2px #e8251a':''}"${hn?` title="${esc(hn)}"`:''}>${hn&&!a?`<b style="color:#e8251a">${d}</b>`:d}</span>`}
     for(let i=(off+last)%7;i&&i<7;i++)c+='<span class="e"></span>';
-    h+=`<div class="mini" data-m="${m}"><h3>${MES[m]}</h3><div class="g">${c}</div></div>`}
+    h+=`<div class="mini" data-m="${m}"><h3 style="color:${mesCol(m,'#'+hx6(THEMES[CUR][5]))}">${MES[m]}</h3><div class="g">${c}</div></div>`}
   $('ygrid').innerHTML=h;
 }
 $('ygrid').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m){V.m=+m.dataset.m;setTab('mes')}});
@@ -1644,7 +1652,7 @@ function scBind(){const box=$('scL');if(!box)return;SCD=(S.cfg.scal||[]).map(x=>
 let AGN=14;function mates(k){const T=S.team;if(!T||!T.d[k])return[];const sl=mySlotDay(k);if(!sl)return[];const c=T.d[k].split(',');return T.p.filter((p,i)=>p[0]!==T.me&&SLOT(c[i])===sl).map(p=>p[1].split(' ')[0])}
 function renderAg(){scRead();setHdr('Agenda','');let h='',pm=-1;
   for(let i=0;i<AGN;i++){const k=addD(TODAY,i),d=kd(k),dd=S.days[k]||{},L=(dd.s||[]).map(sh).filter(Boolean),hn=holName(k),w=wxDay(k),mt=mates(k);
-    if(d.getMonth()!==pm){pm=d.getMonth();h+=`<h3 class="agm">${MES[pm]} ${d.getFullYear()}</h3>`}
+    if(d.getMonth()!==pm){pm=d.getMonth();h+=`<h3 class="agm" style="color:${mesCol(pm,'#'+hx6(THEMES[CUR][5]))}">${MES[pm]} ${d.getFullYear()}</h3>`}
     h+=`<button class="ag${i?'':' h'}${hn?' f':''}" data-k="${k}"><div class="dd">${i===0?'Hoy':i===1?'Mañ.':DIAS[d.getDay()].slice(0,3)}<b>${d.getDate()}</b></div><div class="bd">${L.length?L.map(s=>`<div class="sf" style="${cs(s)}"><b>${slotIc(s)} ${esc(s.name)}</b><span>${s.start?esc(s.start)+'–'+esc(s.end):''}</span></div>`).join(''):'<p class="muted">Sin turno puesto</p>'}
       ${scDay(k)}${hn?`<p style="color:var(--acc);font-weight:600">${esc(hn)}</p>`:''}${dayNotes(dd).filter(x=>x.t).map(x=>`<p style="white-space:pre-line">✉ ${esc(x.t)}${(x.al||[]).length?' · ⏰ '+x.al.map(esc).join(', '):''}</p>`).join('')}${(dd.ic||[]).length||dd.ch?`<p>${esc((dd.ic||[]).map(x=>x+' '+icName(x)).join('  '))}${dd.ch?' 🔁 Cambio'+(dd.ch.w?' con '+esc(dd.ch.w):''):''}</p>`:''}
       ${mt.length?`<p class="muted">👥 ${esc(mt.slice(0,5).join(', '))}${mt.length>5?' y '+(mt.length-5)+' más':''}</p>`:''}${w?`<p class="muted">${esc(WXN[wxKind(w[0])])} · ${w[1]}° / ${w[2]}°</p>`:''}</div></button>`}
