@@ -96,8 +96,8 @@ body{padding-bottom:var(--dockH,150px)!important}
 .cell.fest{box-shadow:inset 0 0 0 2px #e8251a}
 /* hoy: borde fino fijo y un latido suave solo en el número */
 .cell.hoy::after{content:'';position:absolute;inset:0;border:2.5px solid var(--hoy,var(--teal));border-radius:inherit;z-index:3;pointer-events:none}
-.cell.hoy .n::after,.ag.h .dd b::after{content:'';position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 2px var(--hoy,var(--teal));pointer-events:none;animation:hoyP 3s ease-out infinite}
-@keyframes hoyP{0%{transform:scale(1);opacity:.75}55%,100%{transform:scale(1.45);opacity:0}}@media (prefers-reduced-motion:reduce){.cell.hoy .n::after,.ag.h .dd b::after{display:none}}
+.cell.hoy .n::after,.ag.h .dd b::after{content:'';position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 3px var(--hoyM,var(--teal));pointer-events:none;animation:hoyP 3s ease-out infinite}
+@keyframes hoyP{0%{transform:scale(1);opacity:1}15%{opacity:1}55%,100%{transform:scale(1.45);opacity:0}}@media (prefers-reduced-motion:reduce){.cell.hoy .n::after,.ag.h .dd b::after{display:none}}
 .cell.hoy .n{background:var(--hoy,var(--teal))!important;color:var(--hoyInk,var(--tealInk,#fff))!important;border-radius:99px;min-width:1.55em;height:1.55em;padding:0 .3em!important;display:grid;place-items:center;font-weight:700;top:4px;right:4px;font-size:16px}
 .cell.past::before{content:'';position:absolute;inset:0;background:var(--panel);opacity:.5;z-index:2;pointer-events:none}
 .cell.pop .seg,.cell.pop .nbox{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.55);opacity:.3}to{transform:none;opacity:1}}
@@ -371,7 +371,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:66,name:"4.35"};</script>
+<script>window.__APPV={code:67,name:"4.36"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -553,6 +553,7 @@ function nightOn(){const c=S.cfg;if(c.dark==='on')return true;if(c.dark==='sys')
 const MESC=[[210,90,76],[262,85,79],[150,58,60],[336,92,79],[100,60,58],[54,100,58],[33,100,58],[4,95,68],[304,48,74],[20,82,60],[32,28,68],[180,62,66]];
 const ctr=(a,b)=>{a=lum(rgb(a));b=lum(rgb(b));return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
 const hslX=(h,s,l)=>{s/=100;l/=100;const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
+function aroCol(m,bg){const[h,s,l]=MESC[m],dk=lum(rgb(bg))<.3;let q=l,c=hslX(h,s,q);while(ctr(c,bg)<2&&q>8&&q<94){q+=dk?2:-2;c=hslX(h,s,q)}return c}
 function mesCol(m,bg){const[h,s,l]=MESC[m],dk=lum(rgb(bg))<.3;for(let q=l;q>=6&&q<=95;q+=dk?2:-2){const c=hslX(h,s,q);if(ctr(c,bg)>=(dk?4.5:4))return c}return dk?'#ffffff':'#111111'}
 /* en cabeceras de tono medio los colores se quedarían casi blancos: ahí el mes va en una etiqueta de su color */
 const mesTag=bg=>{const b=lum(rgb(bg));return b<.36&&MESC.some((x,m)=>{const c=mesCol(m,bg),L=lum(rgb(c)),o=lum(rgb(hslX(...x)));return L-o>.17||ctr(c,bg)<4})};
@@ -600,7 +601,7 @@ function renderMonth(){scRead();bdMap();const fz=+S.cfg.fs||1;document.body.clas
   $('grid').innerHTML=h;
 }
 function setHdr(){const T=q=>document.querySelector('.tabs [data-tab='+q+']'),m=T('mes'),a=T('anio');m.textContent=othM(new Date())?MES[V.m].replace(/^./,c=>c.toUpperCase()):MES[V.m].toLowerCase();a.textContent=V.y;m.setAttribute('aria-label','Mes: '+MES[V.m]);a.setAttribute('aria-label','Año: '+V.y);
-  const t=THEMES[CUR];{const B='#'+hx6(t[3]),g=mesTag(B);m.classList.toggle('mt',g);m.style.background=g?hslX(...MESC[V.m]):'';m.style.color=g?'#1b1b1b':mesCol(V.m,B)}a.style.color='#'+hx6(t[4]);{const T=new Date(),w=othM(T)?-1:(T.getDay()+6)%7;[...$('wdH').children].forEach((e,i)=>{e.classList.toggle('td',i===w);if(i===w)e.setAttribute('aria-current','date');else e.removeAttribute('aria-current')})}setNow();fitHdr()}
+  const t=THEMES[CUR];{const B='#'+hx6(t[3]),g=mesTag(B);m.classList.toggle('mt',g);m.style.background=g?hslX(...MESC[V.m]):'';m.style.color=g?'#1b1b1b':mesCol(V.m,B)}a.style.color='#'+hx6(t[4]);{const T=new Date();document.documentElement.style.setProperty('--hoyM',aroCol(T.getMonth(),'#'+hx6(t[6])))}{const T=new Date(),w=othM(T)?-1:(T.getDay()+6)%7;[...$('wdH').children].forEach((e,i)=>{e.classList.toggle('td',i===w);if(i===w)e.setAttribute('aria-current','date');else e.removeAttribute('aria-current')})}setNow();fitHdr()}
 function fitHdr(){const h=document.querySelector('.hl'),w=()=>[...h.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)+7;for(let f=30;f>=13;f-=.5){h.style.fontSize=f+'px';if(w()<=h.clientWidth)return}}
 /* ---------- estado de ahora mismo (arriba a la izquierda) ---------- */
 /* turnos con horas de un día; un «Festivo» junto a «Libre» o «Vacaciones» no es trabajar */
