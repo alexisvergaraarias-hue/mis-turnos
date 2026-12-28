@@ -16,7 +16,7 @@ SDK=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
 AJ=$(ls -d "$SDK"/platforms/android-3[4-9]/android.jar | sort -V | tail -1); BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
 echo "Con $AJ y $BT"
 CP=$(ls build/lib/*.jar | paste -sd:)
-rm -rf build/cls/*; javac -nowarn -source 8 -target 8 -bootclasspath "$AJ" -cp "$CP" -d build/cls $(find java -name '*.java') 2>&1 | grep -v "^warning\|^Note" || [ "${PIPESTATUS[0]}" = 0 ]
+rm -rf build/cls/*; javac -nowarn -source 8 -target 8 -bootclasspath "$AJ:$BT/core-lambda-stubs.jar" -cp "$CP" -d build/cls $(find java -name '*.java') 2>&1 | grep -v "^warning\|^Note" || [ "${PIPESTATUS[0]}" = 0 ]
 (cd build/cls && zip -qr ../app.jar .)
 cat > build/reglas.pro <<'P'
 -keep class com.alex.misturnos.media.** { *; }
