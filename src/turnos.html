@@ -827,10 +827,11 @@ function codeH(c){if(c==null)return null;c=c.trim().toUpperCase();if(!c||c==='L'
 function meH(k){const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean),W=workS(k).map(shH).filter(Boolean);if(W.length)return W;
   if(L.some(s=>isVac(s)||/baja|permiso|disposici|descanso/i.test(s.name)))return false;
   if(L.length&&!L.some(s=>dur(s)>0))return[];const c=myCode(k);if(c==null)return L.length?[]:null;return codeH(c)}
-/* ¿cabe el horario iv el día k con lo que hay alrededor? get(k) ya tiene hecho el cambio */
+/* ¿cabe el horario iv el día k con lo que hay alrededor? get(k) ya tiene hecho el cambio;
+   off(k) es el cuadrante sin cambiar: el primer o último día libre se mira ahí */
 function fitH(get,k,iv,rest,off){let dud=false;for(let o=-2;o<=2;o++){if(!o)continue;const h=get(addD(k,o));if(h===null){if(Math.abs(o)===1)dud=true;continue}if(!h)continue;
     for(const x of h)for(const y of iv){const gap=o<0?y[0]-(x[1]+o*1440):x[0]+o*1440-y[1];if(gap<rest)return{no:'h'}}}
-  if(!off)return{dud};const p=get(addD(k,-1)),n=get(addD(k,1)),w=h=>!!(h&&h.length);
+  if(!off)return{dud};const p=off(addD(k,-1)),n=off(addD(k,1)),w=h=>!!(h&&h.length);
   if(w(n))return{dud,ini:!w(p),mid:w(p)};if(w(p))return{dud,fin:true};return p===null||n===null?{no:'d'}:{no:'l'}}
 function swapFind(k){const T=S.team,mi=T.p.findIndex(p=>p[0]===T.me),grp=mi>=0?T.p[mi][2]:'',R=(S.cfg.rest??12)*60,A=meH(k),C={};if(!A||!A.length)return null;
   const co=kk=>C[kk]||(C[kk]=T.d[kk]?T.d[kk].split(','):0),hr=(i,kk)=>{const c=co(kk);return c?codeH(c[i]||''):null},mine={},me=kk=>kk in mine?mine[kk]:(mine[kk]=meH(kk));
@@ -839,8 +840,8 @@ function swapFind(k){const T=S.team,mi=T.p.findIndex(p=>p[0]===T.me),grp=mi>=0?T
   T.p.forEach((p,i)=>{if(i===mi||p[2]!==grp)return;const c=co(k)[i]||'',B=codeH(c),g=x=>hr(i,x);if(B===false){why.v++;return}
     if(B.length){if(SLOT(c)===mySlotDay(k))return;const a=fitH(ex(me,k,B),k,B,R),b=fitH(ex(g,k,A),k,A,R);if(!a.no&&!b.no)same.push({p,sl:SLOT(c),dud:a.dud||b.dud});return}
     /* primero, sin devolución: ¿puede cogerme el turno? */
-    const f=fitH(g,k,A,R,1);let back=[],best=f.no?null:f;
-    for(const kk of ds){const H=g(kk);if(!H||!H.length)continue;const a=fitH(ex(g,k,A,kk,[]),k,A,R,1);if(a.no)continue;const b=fitH(ex(me,k,[],kk,H),kk,H,R,1);if(b.no)continue;if(!best)best=a;back.push({kk,sl:SLOT(co(kk)[i]),dud:a.dud||b.dud});if(back.length>=4)break}
+    const f=fitH(g,k,A,R,g);let back=[],best=f.no?null:f;
+    for(const kk of ds){const H=g(kk);if(!H||!H.length)continue;const a=fitH(ex(g,k,A,kk,[]),k,A,R,g);if(a.no)continue;const b=fitH(ex(me,k,[],kk,H),kk,H,R,me);if(b.no)continue;if(!best)best=a;back.push({kk,sl:SLOT(co(kk)[i]),dud:a.dud||b.dud});if(back.length>=4)break}
     if(!best){why[f.no==='h'?'h':'l']++;return}if(back.length)off.push({p,f:best,back:back.sort((x,y)=>x.kk<y.kk?-1:1)});else why.b=(why.b||0)+1});
   off.sort((a,b)=>(b.f.ini||b.f.mid?1:0)-(a.f.ini||a.f.mid?1:0)||b.back.length-a.back.length);return{same,off,why}}
 /* Ciclo entero: mis días seguidos con el mismo turno, por un ciclo de igual número de días */
@@ -850,7 +851,7 @@ function cycFind(k){const T=S.team,cy=myCycle(k);if(!cy)return null;const{D,sl}=
   const A=D.map(me);if(A.some(a=>!w(a)))return null;const out={D,sl,n,same:[],off:[],why:{h:0,l:0,v:0,m:0,b:0}};
   /* g con cambios; add = días que pasa a trabajar. Todos con su descanso y, si libraba, pegados a un ciclo suyo */
   const chk=(g,ch,add,touch)=>{const get=x=>x in ch?ch[x]:g(x);let dud=false;for(const x of add){const f=fitH(get,x,ch[x],R);if(f.no)return f;dud=dud||f.dud}if(!touch)return{dud};
-    const a=get(addD(add[0],-1)),b=get(addD(add[add.length-1],1));return w(a)||w(b)?{dud,fin:w(a)&&!w(b),ini:w(b)&&!w(a),mid:w(a)&&w(b)}:{no:a===null||b===null?'d':'l'}};
+    const pa=addD(add[0],-1),pb=addD(add[add.length-1],1),a=g(pa),b=g(pb);return w(a)||w(b)?{dud,fin:w(a),ini:w(b)&&!w(a),mid:w(get(pa))&&w(get(pb))}:{no:a===null||b===null?'d':'l'}};
   const mk=(days,v)=>Object.fromEntries(days.map((x,j)=>[x,v?v[j]:[]]));
   T.p.forEach((p,i)=>{if(i===mi||p[2]!==grp)return;const g=x=>hr(i,x),B=D.map(g);if(B.some(b=>b===false)){out.why.v++;return}if(B.some(b=>b===null))return;
     if(B.every(w)){const q=D.map(x=>cs1(i,x));if(q.every(x=>x===sl))return;const a=chk(me,mk(D,B),D),b=chk(g,mk(D,A),D);if(a.no||b.no)out.why.h++;else out.same.push({p,q,dud:a.dud||b.dud});return}
