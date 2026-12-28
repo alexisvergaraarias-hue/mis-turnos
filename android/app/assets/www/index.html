@@ -28,7 +28,7 @@ header{background:var(--bar);color:#fff;position:sticky;top:0;z-index:5}
 .logo{flex:none;width:30px;height:30px;border-radius:7px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px}
 .logo i{background:var(--acc);border-radius:1px}.logo i:nth-child(2n){background:#c9cfd4}
 .top h1{font-size:15px;flex:1;min-width:0;white-space:nowrap}
-#hNow{font:inherit;color:inherit;text-align:left;display:inline-flex;flex-direction:column;justify-content:center;min-height:40px;padding:0 0 0 8px;border-left:4px solid var(--nowC,transparent);border-radius:3px;line-height:1.2}#hNow{max-width:100%}#hNow b,#hNow span{overflow:hidden;text-overflow:ellipsis}.mz #hNow{max-width:none}#hNow b{font-size:1em;font-weight:700}#hNow span{font-size:.8em;font-weight:500;font-family:Inter,system-ui,sans-serif;opacity:.92}#hNow span:empty{display:none}
+#hNow{font:inherit;color:inherit;text-align:left;display:inline-flex;flex-direction:column;justify-content:center;min-height:40px;padding:0 0 0 8px;border-left:4px solid var(--nowC,transparent);border-radius:3px;line-height:1.2}#hNow{max-width:100%}#hNow b,#hNow span{overflow:hidden;text-overflow:ellipsis}.mz #hNow{max-width:none}#hNow b{font-size:1em;font-weight:700}#hNow span{font-size:.84em;font-weight:500;font-family:Inter,system-ui,sans-serif;opacity:.92}#hNow span:empty{display:none}
 .top small .hm{color:var(--hm,#ffcf33)}.top small .hy{color:var(--hy,#7fe3ff)}
 .top small{font-size:clamp(12px,3.4vw,14px);opacity:.95;display:block;font-family:inherit;font-weight:600;margin-top:2px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis}
 #sync{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#14181b;color:#fff;font-size:14px;padding:8px 14px;border-radius:18px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -42,7 +42,7 @@ header:not(.onmes) #wdH{display:none}
 <header class="onmes">
   <div class="top">
     <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <h1><button id="hNow" type="button"><b>Mis turnos</b><span></span></button></h1>
+    <h1><button id="hNow" type="button"><b>Hoy</b><span></span></button></h1>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="mes" aria-selected="true" aria-label="Mes">Mes</button>
     <button role="tab" data-tab="anio" aria-selected="false" aria-label="Año">Año</button>
@@ -385,7 +385,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:58,name:"4.27"};</script>
+<script>window.__APPV={code:59,name:"4.28"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -608,27 +608,29 @@ function fitHdr0(){const h=document.querySelector('.top h1'),t=document.querySel
   if(go(28,25,19)||go(28,22,17)||go(24,20,16)||go(21,17,15)||go(18,14,13.5)||go(14,14,12.5))return;for(const z of [.95,.9,.85,.8,.75]){t.style.zoom=z;if(fit())return}}
 /* ---------- estado de ahora mismo (arriba a la izquierda) ---------- */
 /* turnos con horas de un día; un «Festivo» junto a «Libre» o «Vacaciones» no es trabajar */
-const nowW=k=>{const L=((S.days[k]||{}).s||[]).map(sh).filter(s=>s&&!isFest(s));return L.length&&!L.some(s=>dur(s)>0)?[]:workS(k)};
+const nowW=k=>workS(k);
 const inT=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h<10&&r?h+' h '+String(r).padStart(2,'0'):(h<10?h:Math.round(m/60))+' h'};
-function nowSt(T){const t=dk(T),ev=[],off=k=>{if(nowW(k).length)return false;const L=(S.days[k]||{}).s||[];return L.length?true:myCode(k)===''||null},cap=x=>x.replace(/^./,c=>c.toUpperCase());
+function nowSt(T){const t=dk(T),ev=[],off=k=>{if(nowW(k).length)return false;const L=(S.days[k]||{}).s||[];return L.length?true:myCode(k)===''||null};
   for(let q=-1;q<=60;q++){const k=addD(t,q),x=(S.days[k]||{}).x||{},W=nowW(k).map(s=>({s,k,t:times(k,s)})).filter(e=>e.t).sort((a,b)=>a.t[0]-b.t[0]);
     W.forEach((e,i)=>{let b=+e.t[1];if(i===W.length-1)b+=((x.t||0)-(x.a||0))*6e4;ev.push({s:e.s,k,a:+e.t[0],b})})}
-  const n=+T,cur=ev.find(e=>e.a<=n&&n<e.b),nx=ev.find(e=>e.a>n),nm=s=>gTitle(s)||s.name;
-  if(cur)return{a:nm(cur.s),b:'Sales en '+inT(cur.b-n),s:cur.s};
-  if(nx&&nx.k===t)return{a:'Hoy '+nm(nx.s),b:'Entras en '+inT(nx.a-n),s:nx.s};
-  const D=nx?spanD(t,nx.k):0,lib=S.shifts.find(s=>s.id==='libre');
+  const n=+T,cur=ev.find(e=>e.a<=n&&n<e.b),nx=ev.find(e=>e.a>n),nm=s=>gTitle(s)?'De '+gTitle(s).toLowerCase():s.name,R=(b,s)=>({a:'Hoy, '+T.getDate()+' de '+MES[T.getMonth()].toLowerCase(),b,s});
+  if(cur)return R(nm(cur.s)+': sales en '+inT(cur.b-n),cur.s);
+  if(nx&&nx.k===t)return R(nm(nx.s)+': entras en '+inT(nx.a-n),nx.s);
+  const D=nx?spanD(t,nx.k):0,lib=S.shifts.find(s=>s.id==='libre'),man=()=>R('Mañana entras a las '+nx.s.start.replace(/^0/,''),nx.s);
+  const L=((S.days[t]||{}).s||[]).map(sh).filter(s=>s&&!isFest(s)),d=nx&&kd(nx.k),vu=nx?(D<7?'el '+DIAS[d.getDay()]:'el '+d.getDate()+'/'+(d.getMonth()+1)):'',v=L.find(isVac);
   if(ev.some(e=>e.k===t&&e.b<=n)){ /* ya ha trabajado hoy */
-    if(D===1)return{a:'Toca '+nm(nx.s),b:'Entras en '+inT(nx.a-n),s:nx.s};
-    if(!off(addD(t,1)))return{a:'Turno hecho',b:'Mañana sin turno'};let c=0;while(c<60&&off(addD(t,c+1)))c++;
-    return{a:'Mañana libras',b:nx&&c===D-1||c>1?c+(c>1?' días libres':' día libre'):'',s:lib}}
-  const L=((S.days[t]||{}).s||[]).map(sh).filter(s=>s&&!isFest(s)),d=nx&&kd(nx.k),vu=nx?(D===1?'mañana':D<7?'el '+DIAS[d.getDay()]:'el '+d.getDate()+'/'+(d.getMonth()+1)):'',v=L.find(isVac);
-  if(v){let q=0;for(let i=1;i<=60&&off(addD(t,i));i++)if(((S.days[addD(t,i)]||{}).s||[]).map(sh).some(isVac))q=i;return{a:'Vacaciones',b:q?(q>1?'Quedan '+q+' días':'Queda 1 día'):'Último día',s:v}}
-  if(off(t)){const s=L[0]||lib;return{a:!s||/^libre/i.test(s.name)?'Libre':s.name.length>13?s.name.slice(0,12)+'…':s.name,b:vu?'Vuelves '+vu:'',s}}
-  if(nx)return{a:'Hoy sin turno',b:D===1?'Mañana entras':'Entras '+vu,s:null};
-  return{a:'Mis turnos',b:cap(DIAS[T.getDay()].slice(0,3))+' '+T.getDate()+' '+MES[T.getMonth()].slice(0,3).toLowerCase()}}
-let _now='';function setNow(){try{const r=nowSt(new Date()),e=$('hNow'),j=[r.a,r.b,r.s?nb(r.s):''].join('|');if(j===_now)return false;_now=j;e.firstElementChild.textContent=r.a;e.lastElementChild.textContent=r.b||'';e.style.setProperty('--nowC',r.s?nb(r.s):'transparent');e.setAttribute('aria-label',r.a+(r.b?'. '+r.b:'')+'. Ver hoy');return true}catch(x){return false}}
+    if(D===1)return man();if(!off(addD(t,1)))return R('Mañana sin turno');let c=0;while(c<60&&off(addD(t,c+1)))c++;
+    return R('Mañana libras'+(c>1?' ('+c+' días)':''),lib)}
+  if(v){let q=0;for(let i=1;i<=60&&off(addD(t,i));i++)if(((S.days[addD(t,i)]||{}).s||[]).map(sh).some(isVac))q=i;return R('Vacaciones: '+(q?(q>1?'quedan '+q+' días':'queda 1 día'):'último día'),v)}
+  if(off(t)){if(D===1)return{...man(),s:L[0]||lib};const s=L[0]||lib,z=!s||/^libre/i.test(s.name)?'Libre':s.name.length>13?s.name.slice(0,12)+'…':s.name;return R(z+(vu?': vuelves '+vu:''),s)}
+  if(nx)return D===1?{...man(),s:null}:R('Sin turno: entras '+vu);
+  return R('Sin turno apuntado')}
+/* al mirar otro mes: lo que hay en ese mes y cómo volver */
+function monSt(y,m){const f=dk(new Date(y,m,1)),t=dk(new Date(y,m+1,0));let c=0;for(let k=f;k<=t;k=addD(k,1))c+=nowW(k).length;const h=Math.round(stats(f,t).tm/60);return{a:c?c+(c>1?' turnos':' turno')+(h?' · '+h+' h':''):'Sin turnos',b:'‹ Volver a hoy',o:1}}
+const othM=T=>V.tab==='mes'&&(V.y!==T.getFullYear()||V.m!==T.getMonth());
+let _now='';function setNow(){try{const T=new Date(),r=othM(T)?monSt(V.y,V.m):nowSt(T),e=$('hNow'),j=[r.a,r.b,r.s?nb(r.s):''].join('|');if(j===_now)return false;_now=j;e.firstElementChild.textContent=r.a;e.lastElementChild.textContent=r.b||'';e.style.setProperty('--nowC',r.s?nb(r.s):'transparent');e.setAttribute('aria-label',r.a+(r.b?'. '+r.b:'')+(r.o?'':'. Ver hoy'));return true}catch(x){return false}}
 const nowTick=()=>{if(!document.hidden&&setNow())fitHdr()};setInterval(nowTick,20000);document.addEventListener('visibilitychange',nowTick);
-$('hNow').onclick=()=>{const d=new Date();V.y=d.getFullYear();V.m=d.getMonth();setTab('mes');render();openView(dk(d))};
+$('hNow').onclick=()=>{const d=new Date();if(othM(d)){V.y=d.getFullYear();V.m=d.getMonth();render();anim($('grid'),'inR');return}V.y=d.getFullYear();V.m=d.getMonth();setTab('mes');render();openView(dk(d))};
 try{document.fonts.addEventListener('loadingdone',()=>fitHdr())}catch(e){}addEventListener('resize',()=>fitHdr());
 function noteFit(){$('grid').querySelectorAll('.nbs').forEach(b=>{b.querySelector('.nmo')?.remove();const X=[...b.querySelectorAll('.nbox')],ov=()=>b.scrollHeight>b.clientHeight+1;X.forEach(x=>{x.style.display='';const n=x.querySelector('.nx');n.style.cssText=''});if(!ov())return;
   let hid=0,m=null;while(X.length-hid>1&&ov()){X[X.length-1-hid].style.display='none';hid++;if(!m){m=document.createElement('span');m.className='nbox nmo';b.append(m)}m.textContent='+'+hid+(hid>1?' notas':' nota')}
@@ -908,7 +910,7 @@ function edgeH(off,get,D,sl){const pa=addD(D[0],-1),pb=addD(D[D.length-1],1),a=o
   if(wkH(a)||wkH(b))return{ini:wkH(b)&&!wkH(a),fin:wkH(a),mid};
   if(gapOn())for(const[x,q]of[[a,-2],[b,2]])if(x){const h=off(addD(q<0?D[0]:D[D.length-1],q));if(wkH(h)&&h.sl!==sl)return{sep:1,mid:false}}
   return{no:a===null||b===null?'d':'l'}}
-function meH(k){const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean),W=workS(k).map(shH).filter(Boolean);if(W.length){W.sl=mySlotDay(k);return W}
+function meH(k){const L=realS(k),W=workS(k).map(shH).filter(Boolean);if(W.length){W.sl=mySlotDay(k);return W}
   if(L.some(s=>isVac(s)||/baja|permiso|disposici|descanso/i.test(s.name)))return false;
   if(L.length&&!L.some(s=>dur(s)>0))return[];const c=myCode(k);if(c==null)return L.length?[]:null;return codeH(c)}
 /* ¿cabe el horario iv el día k con lo que hay alrededor? get(k) ya tiene hecho el cambio;
@@ -1224,8 +1226,10 @@ const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d
 const gTitle=s=>{const m=toMin(s.start);if(m==null)return null;return m>=20*60||m<4*60?'Noche':m<12*60?'Mañana':'Tarde'};
 const isFest=s=>!!s&&(s.id==='fest'||/^\s*festivo\s*$/i.test(s.name));
 /* turnos con horario que se trabajan ese día: «Festivo» no cuenta si hay otro turno */
-const workS=k=>{const L=((S.days[k]||{}).s||[]).map(sh).filter(s=>s&&gTitle(s));return L.some(s=>!isFest(s))?L.filter(s=>!isFest(s)):L};
-const gWant=k=>{const ids=((S.days[k]||{}).s||[]).filter(id=>{const s=sh(id);return s&&s.cal&&gTitle(s)});return ids.length>1?ids.filter(id=>!/festivo/i.test(sh(id).name)&&id!=='fest'):ids};
+/* turnos reales de un día: si hay otro turno (aunque sea «Libre»), «Festivo» solo dice que es fiesta y no cuenta como trabajo */
+const realS=k=>{const A=((S.days[k]||{}).s||[]).map(sh).filter(Boolean),N=A.filter(s=>!isFest(s));return N.length?N:A};
+const workS=k=>realS(k).filter(s=>gTitle(s));
+const gWant=k=>{const ids=((S.days[k]||{}).s||[]).filter(id=>{const s=sh(id);return s&&s.cal&&gTitle(s)});return realS(k).some(s=>!isFest(s))?ids.filter(id=>!isFest(sh(id))):ids};
 const gSig=(k,s)=>[gTitle(s),s.start,s.end,(S.days[k]||{}).note||'',S.cfg.grem].join('|');
 function gMsg(e){const c=e&&e.code;
   if(c==='server_not_connected'||c==='server_not_found'||c==='needs_reauth')return 'Google Calendar no está conectado. Conéctalo en los conectores de Claude y vuelve a intentarlo.';
@@ -1386,8 +1390,8 @@ function period(){
 }
 const XSH={id:'_x',name:'Extra sin turno',abbr:'Extra',bg:'#d0d4d8',fg:'#14181b',start:'',end:''};
 function stats(from,to){const m={};let tc=0,tm=0,te=0;
-  for(const k in S.days){if(k<from||k>to)continue;const x=S.days[k].x,D=(S.days[k].s||[]).map(sh).filter(Boolean),otro=D.some(s=>!isFest(s)&&dur(s)>0),xi=Math.max(0,D.findIndex(s=>!isFest(s)&&dur(s)>0));if(!D.length&&x){const r=m._x||(m._x={s:XSH,c:0,min:0,e:0}),mi=Math.max(0,(x.t||0)-(x.a||0));r.min+=mi;r.e+=+x.e||0;tm+=mi;te+=+x.e||0}D.forEach((s,j)=>{const id=s.id,r=m[id]||(m[id]={s,c:0,min:0,e:0});let mi=isFest(s)&&otro?0:dur(s),e=pay(s);
-    if(x&&j===xi){mi=Math.max(0,mi+(x.t||0)-(x.a||0));e+=(+x.e||0)+((x.p!==false?(x.t||0):0)-(x.a||0))/60*(+s.rate||0)}r.c++;if(isFest(s)&&otro)r.o=(r.o||0)+1;else tc++;r.min+=mi;r.e+=e;tm+=mi;te+=e})}
+  for(const k in S.days){if(k<from||k>to)continue;const x=S.days[k].x,D=(S.days[k].s||[]).map(sh).filter(Boolean),nof=D.some(s=>!isFest(s)),otro=D.some(s=>!isFest(s)&&dur(s)>0),xi=Math.max(0,D.findIndex(s=>!isFest(s)&&dur(s)>0));if(!D.length&&x){const r=m._x||(m._x={s:XSH,c:0,min:0,e:0}),mi=Math.max(0,(x.t||0)-(x.a||0));r.min+=mi;r.e+=+x.e||0;tm+=mi;te+=+x.e||0}D.forEach((s,j)=>{const id=s.id,r=m[id]||(m[id]={s,c:0,min:0,e:0});let mi=isFest(s)&&nof?0:dur(s),e=isFest(s)&&nof&&!otro?0:pay(s);
+    if(x&&j===xi){mi=Math.max(0,mi+(x.t||0)-(x.a||0));e+=(+x.e||0)+((x.p!==false?(x.t||0):0)-(x.a||0))/60*(+s.rate||0)}r.c++;if(isFest(s)&&nof)r.o=(r.o||0)+1;else tc++;r.min+=mi;r.e+=e;tm+=mi;te+=e})}
   const rows=S.shifts.filter(s=>m[s.id]).map(s=>m[s.id]);if(m._x)rows.push(m._x);return{rows,tc,tm,te}}
 function renderRes(){setHdr();
   document.querySelectorAll('#rMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.rm));
@@ -1404,9 +1408,9 @@ function renderRes(){setHdr();
   renderCharts(gr,l);renderSaldo();renderCh(f,t);renderIc();renderNom(f,t,l);renderRep();renderCo(f,t,l);
 }
 function myCode(k){const T=S.team;if(!T||!T.d[k])return null;const i=T.p.findIndex(p=>p[0]===T.me);return i<0?null:(T.d[k].split(',')[i]||'')}
-function mySlotDay(k){const W=workS(k);if(W.length)return gTitle(W[0]);const L=((S.days[k]||{}).s||[]).map(sh).filter(Boolean);if(L.length&&!L.some(s=>dur(s)>0))return null;const c=myCode(k);return c?SLOT(c):null}
+function mySlotDay(k){const W=workS(k);if(W.length)return gTitle(W[0]);const L=realS(k);if(L.length&&!L.some(s=>dur(s)>0))return null;const c=myCode(k);return c?SLOT(c):null}
 /* festivo trabajado = festivo del calendario de la app con turno de trabajo (igual en Saldo y en Reparto) */
-const festW=k=>!!holName(k)&&(!!mySlotDay(k)||((S.days[k]||{}).s||[]).map(sh).some(s=>s&&dur(s)>0&&!isVac(s)&&!/baja|permiso|descanso/i.test(s.name)));
+const festW=k=>!!holName(k)&&(!!mySlotDay(k)||realS(k).some(s=>dur(s)>0&&!isVac(s)&&!/baja|permiso|descanso/i.test(s.name)));
 function nomMonth(y,m,f,t){const n=S.cfg.nom||{},r2=x=>Math.round(x*100)/100;let noc=0,fs=0,fes=0;
   const nd=new Date(y,m+1,0).getDate();for(let d=1;d<=nd;d++){const k=K(y,m,d);if(f&&(k<f||k>t))continue;const W=workS(k),sl=mySlotDay(k);if(!sl)continue;const dd=kd(k),cod=(myCode(k)||'').toUpperCase();
     noc+=W.length?W.filter(s=>gTitle(s)==='Noche').length:sl==='Noche'?1:0;if(dd.getDay()===0||dd.getDay()===6||/^W/.test(cod))fs++;if(holName(k)||/^F/.test(cod))fes++}
