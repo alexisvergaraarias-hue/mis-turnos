@@ -382,7 +382,7 @@ body.lock{overflow:hidden}body.lock .dock{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><button class="x" id="ovX" aria-label="Cerrar">✕</button><h2 id="ovT"></h2></div><div id="ovB"></div></div></div>
 
-<script>window.__APPV={code:49,name:"4.18"};</script>
+<script>window.__APPV={code:50,name:"4.19"};</script>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -845,7 +845,7 @@ function swapFind(k){const T=S.team,mi=T.p.findIndex(p=>p[0]===T.me),grp=mi>=0?T
   off.sort((a,b)=>(b.f.ini||b.f.mid?1:0)-(a.f.ini||a.f.mid?1:0)||b.back.length-a.back.length);return{same,off,why}}
 function swapHtml(k){const T=S.team;if(!T||!T.d[k]||!mySlotDay(k))return'';const r=swapFind(k);if(!r)return'';const rh=S.cfg.rest??12,nm=p=>`<b>${esc(p[0])}</b> ${esc(p[1].split(' ')[0])}`,dd=x=>{const d=kd(x.kk);return DIAS[d.getDay()].slice(0,3).toLowerCase()+' '+d.getDate()+'/'+(d.getMonth()+1)+' '+x.sl+(x.dud?' *':'')},n=r.same.length+r.off.length;let h='';
   if(r.same.length)h+='<h5>Cambiaros el turno ese mismo día</h5>'+r.same.map(x=>`<p>${nm(x.p)}<i>Hace ${x.sl}: tú harías su turno y esa persona el tuyo${x.dud?' *':''}</i></p>`).join('');
-  if(r.off.length)h+='<h5>Libra y puede cogerte el turno</h5>'+r.off.map(x=>`<p>${nm(x.p)}<i>${x.f.mid?'Le queda entre dos turnos':x.f.ini?'Justo antes de empezar sus turnos':'Justo al acabar sus turnos'}${x.f.dud?' *':''}</i><i>Te lo puede devolver: ${x.back.map(dd).join(' · ')}</i></p>`).join('');
+  if(r.off.length)h+='<h5>Libra y puede cogerte el turno</h5>'+r.off.map(x=>`<p>${nm(x.p)}<i>${x.f.mid?'Es su único día libre entre turnos':x.f.ini?'Es su último día libre':'Es su primer día libre'}${x.f.dud?' *':''}</i><i>Te lo puede devolver: ${x.back.map(dd).join(' · ')}</i></p>`).join('');
   const w=r.why,L=[w.h&&`${w.h} no ${w.h>1?'descansarían':'descansaría'} ${String(rh).replace('.',',')} h`,w.l&&`${w.l} ${w.l>1?'están':'está'} en mitad de sus días libres`,w.b&&`${w.b} no ${w.b>1?'tienen':'tiene'} un día que devolverte`,w.v&&`${w.v} de vacaciones, baja o permiso`].filter(Boolean);
   if(!n)h+='<p>Este día no hay nadie de tu grupo con quien cambiar.</p>';
   if(L.length)h+=`<p><i>Descartados: ${L.join(', ')}.</i></p>`;
