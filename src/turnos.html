@@ -34,7 +34,7 @@ header{background:var(--bar);color:#fff;position:sticky;top:0;z-index:5}
 .top small{font-size:clamp(12px,3.4vw,14px);opacity:.95;display:block;font-family:inherit;font-weight:600;margin-top:2px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis}
 #sync{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#14181b;color:#fff;font-size:14px;padding:8px 14px;border-radius:18px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #sync.show{opacity:.94}
-#wdH{max-width:900px;margin:auto;padding:2px 10px 6px;color:inherit;opacity:.8;font-size:13px;height:28px;line-height:20px;overflow:hidden}
+#wdH{max-width:900px;margin:auto;padding:0 10px 4px;color:inherit;font-size:13px;height:28px;line-height:24px;align-items:center}#wdH span{opacity:.8}#wdH .td{opacity:1;justify-self:center;font-size:15px;font-weight:800;line-height:23px;height:23px;padding:0 8px;border-radius:99px;background:var(--hoy,var(--teal));color:var(--hoyInk,#fff);box-shadow:0 0 0 1.5px var(--hoyR,transparent)}
 header:not(.onmes) #wdH{display:none}
 </style>
 <header class="onmes">
@@ -600,7 +600,7 @@ function renderMonth(){scRead();bdMap();const fz=+S.cfg.fs||1;document.body.clas
   $('grid').innerHTML=h;
 }
 function setHdr(){const T=q=>document.querySelector('.tabs [data-tab='+q+']'),m=T('mes'),a=T('anio');m.textContent=othM(new Date())?MES[V.m].replace(/^./,c=>c.toUpperCase()):MES[V.m].toLowerCase();a.textContent=V.y;m.setAttribute('aria-label','Mes: '+MES[V.m]);a.setAttribute('aria-label','Año: '+V.y);
-  const t=THEMES[CUR];{const B='#'+hx6(t[3]),g=mesTag(B);m.classList.toggle('mt',g);m.style.background=g?hslX(...MESC[V.m]):'';m.style.color=g?'#1b1b1b':mesCol(V.m,B)}a.style.color='#'+hx6(t[4]);setNow();fitHdr()}
+  const t=THEMES[CUR];{const B='#'+hx6(t[3]),g=mesTag(B);m.classList.toggle('mt',g);m.style.background=g?hslX(...MESC[V.m]):'';m.style.color=g?'#1b1b1b':mesCol(V.m,B)}a.style.color='#'+hx6(t[4]);{const T=new Date(),w=othM(T)?-1:(T.getDay()+6)%7;[...$('wdH').children].forEach((e,i)=>{e.classList.toggle('td',i===w);if(i===w)e.setAttribute('aria-current','date');else e.removeAttribute('aria-current')})}setNow();fitHdr()}
 function fitHdr(){const h=document.querySelector('.hl'),w=()=>[...h.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)+7;for(let f=30;f>=13;f-=.5){h.style.fontSize=f+'px';if(w()<=h.clientWidth)return}}
 /* ---------- estado de ahora mismo (arriba a la izquierda) ---------- */
 /* turnos con horas de un día; un «Festivo» junto a «Libre» o «Vacaciones» no es trabajar */
