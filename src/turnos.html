@@ -107,7 +107,7 @@ body{padding-bottom:var(--dockH,150px)!important}
 .cell.fx .seg>span:last-child,.cell.fx>.nab{text-align:center;display:block;overflow:hidden;font-weight:600}.cell.fx .ti[hidden]{display:none}#grid:not(.cmp) .scp i{height:14px;line-height:14px}#grid .wxs{height:15px}#grid .cell.sc.wxc .scp{bottom:16px}.cell.fx .nbs{margin:0}.cell.fx .nbox{font-size:calc(10.5px*var(--fz,1))!important;line-height:1.15;padding:0 3px}.cell.fx1 .nbs{flex-direction:row}.cell.fx1 .nbox{flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:ellipsis;hyphens:none}.cell.fx1 .nx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cell.fx1 .nmo{flex:none}
 #grid .cell.hoy .n{width:18px;height:18px;min-width:0;font-size:12px;padding:0!important;top:7.5px;right:8.5px;--hoyI:-3px;--hoyG:2px;--hoyS:1.28}#grid.cmp .cell.hoy .n{width:15px;height:15px;font-size:10.5px;top:6.5px;right:6.5px;--hoyI:-2.5px}#grid.cmp2 .cell.hoy .n{width:12px;height:12px;font-size:8.5px;top:6px;right:6px;--hoyI:-2.5px;--hoyG:1.5px}
 :root[data-hy=orb] #grid .cell.hoy .n::before{inset:-2.5px}:root[data-hy=orb] #grid .cell.hoy .n::after{inset:-4.3px;background:radial-gradient(circle 2.1px at 50% 2.2px,var(--hoyM,var(--teal)) 90%,transparent)}:root[data-hy=luz] #grid .cell.hoy .n::after{box-shadow:0 0 4px 1.8px var(--hoyM,var(--teal))}
-.hyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.hyg button{background:var(--bg);border:2px solid transparent;border-radius:12px;padding:14px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:13px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);min-height:0}.hyg button.on{border-color:var(--teal)}.hyn{position:relative;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;font-size:19px;font-weight:700;background:var(--hoy,var(--teal));color:var(--hoyInk,#fff)}
+.xck{margin:-2px 0 10px 32px;font-size:14px;font-weight:600;line-height:1.35;color:#1e7a46}.xck.no{color:var(--acc);margin-left:0}body.nite .xck:not(.no){color:#7fdca4}.hyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.hyg button{background:var(--bg);border:2px solid transparent;border-radius:12px;padding:14px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:13px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);min-height:0}.hyg button.on{border-color:var(--teal)}.hyn{position:relative;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;font-size:19px;font-weight:700;background:var(--hoy,var(--teal));color:var(--hoyInk,#fff)}
 .cell.hoy .n{background:var(--hoy,var(--teal))!important;color:var(--hoyInk,var(--tealInk,#fff))!important;border-radius:99px;min-width:1.55em;height:1.55em;padding:0 .3em!important;display:grid;place-items:center;font-weight:700;top:7px;right:7px;font-size:16px;aspect-ratio:1}
 .cell.past::before{content:'';position:absolute;inset:0;background:var(--panel);opacity:.5;z-index:2;pointer-events:none}
 .cell.pop:not(.fx) .seg,.cell.pop.fx .ti,.cell.pop.fx .seg>span:last-child,.cell.pop .nbox{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.55);opacity:.3}to{transform:none;opacity:1}}
@@ -1341,23 +1341,26 @@ function parseCuadrante(wb){
   if(!name)throw new Error('No encuentro una hoja de cuadrante con la columna «Iniciales».');
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
   let base=rows[0]&&rows[0][0];if(!(base instanceof Date))base=null;
-  const people={};let k=-1,first=null,cur=null;
+  const people={},warn=[],T0=v=>typeof v==='string'?v.trim():'',INI=/^[A-ZÑÁÉÍÓÚÜ]{2,5}$/;let k=-1,first=null,cur=null;
+  /* iniciales por nombre, para las filas que las tengan en blanco */
+  const byN={};rows.forEach(r=>{const a=T0(r&&r[2]),n=T0(r&&r[3]);if(INI.test(a)&&n)byN[n.toLowerCase()]=a});
   for(let r=0;r<rows.length;r++){const row=rows[r]||[];const b=row[1];
     if(typeof b==='string'&&/inicial/i.test(b)){const g=String(row[3]||'').trim();if(first===null)first=g;if(g===first)k++;
       // mes escrito en la cabecera si lo hay
       let mt=null;for(let rr=r;rr>=Math.max(0,r-1);rr--){const a=rows[rr]&&rows[rr][0];if(typeof a==='string'){const i=MESU.findIndex(M=>a.toUpperCase().includes(M)),yy=/(\d{4})/.exec(a);if(i>=0&&yy)mt=[+yy[1],i]}}
-      cur={k,g,dr:rows[r+1]||[],mt};r++;continue}
-    if(!cur)continue;const ini=row[2],nm=row[3];
-    if(typeof ini!=='string'||!/^[A-ZÑÁÉÍÓÚÜ]{2,5}$/.test(ini.trim())||typeof nm!=='string'||!nm.trim())continue;
+      cur={k,g,dr:rows[r+1]||[],mt,tc:row.findIndex(x=>/d[ií]as\s+trabajados/i.test(T0(x)))};r++;continue}
+    if(!cur)continue;const nm=T0(row[3]);if(!nm||/^total/i.test(T0(row[1])))continue;let ini=T0(row[2]).toUpperCase();
+    if(!ini)ini=byN[nm.toLowerCase()]||'';if(!INI.test(ini)){const q=row.slice(4,41).filter(x=>T0(x)).length;if(q)warn.push(nm+' no tiene iniciales en el Excel ('+q+' días sin leer)');continue}
     let y,m;if(cur.mt){[y,m]=cur.mt}else if(base){const d=new Date(base.getFullYear(),base.getMonth()+cur.k,1);y=d.getFullYear();m=d.getMonth()}else continue;
     const nd=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;
     const nums=cur.dr.slice(4,41).map(v=>typeof v==='number'?v:null),useNums=nums.filter(v=>v).length>=28;
-    const P=people[ini.trim()]||(people[ini.trim()]={ini:ini.trim(),name:nm.trim(),groups:new Set(),months:{}});P.groups.add(cur.g);
-    const mk=y+'-'+p2(m+1),M=P.months[mk]||(P.months[mk]={y,m,days:{}});
-    for(let c=0;c<37;c++){const d=useNums?nums[c]:c-off+1;if(!d||d<1||d>nd)continue;
-      const v=row[4+c],code=typeof v==='string'?v.trim().toUpperCase():'';
+    const P=people[ini]||(people[ini]={ini,name:nm,groups:new Set(),months:{}});P.groups.add(cur.g);
+    const mk=y+'-'+p2(m+1),M=P.months[mk]||(P.months[mk]={y,m,days:{},tot:0,odd:[]});
+    if(cur.tc>40&&typeof row[cur.tc]==='number')M.tot+=row[cur.tc];else M.tot=NaN;
+    for(let c=0;c<37;c++){const d=useNums?nums[c]:c-off+1,v=row[4+c],code=v==null||v instanceof Date?'':String(v).trim().toUpperCase();if(!d||d<1||d>nd){if(code)M.odd.push(code+' fuera del mes');continue}
+      if(code&&M.days[d]&&M.days[d]!==code)M.odd.push('día '+d+' repetido: '+M.days[d]+' y '+code);
       if(code)M.days[d]=code;else if(!(d in M.days))M.days[d]=''}}
-  return{sheet:name,base,people};
+  return{sheet:name,base,people,warn};
 }
 const XMINE={M:'mr',T:'tr',N:'n',WM:'fsmr',WT:'fstr',WN:'fsn',FM:'fest+mr',FT:'fest+tr',FN:'fest+n',V:'vac',LD:'ld'};
 const xOk=v=>v&&v.split('+').every(id=>sh(id));
@@ -1368,6 +1371,9 @@ function xOpts(code,cur){const one=S.shifts.map(s=>[s.id,s.name]);let o=one;
   if(cur&&cur.includes('+')&&!o.some(x=>x[0]===cur))o.push([cur,cur.split('+').map(i=>sh(i)?.name).join(' + ')]);
   return o.map(([v,n])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(n)}</option>`).join('')}
 let XP=null;
+/* lo leído frente a la columna «Días trabajados» del propio Excel */
+function xChk(M){const n=Object.values(M.days).filter(c=>/[MTNPYB]$|PE$/.test(c)).length,o=M.odd?.length?'Revisa: '+M.odd.join(', ')+'.':'';
+  return Number.isFinite(M.tot)?n===M.tot?{ok:!o,t:o||'Coincide con el total del Excel: '+n+(n===1?' día trabajado':' días trabajados')}:{ok:false,t:'No cuadra: he leído '+n+' días trabajados y el Excel suma '+M.tot+'. '+o}:{ok:o?false:null,t:o}}
 function openImport(){
   sheet('Importar desde Excel',`<div class="sb">
    <p class="muted" style="margin-top:0">Elige el archivo del cuadrante (.xlsx). No se cambia nada hasta que pulses «Importar».</p>
@@ -1392,11 +1398,12 @@ function drawImport(fname){
   const draw=()=>{const P=XP.people[$('xPer').value];const ms=Object.keys(P.months).sort();const codes=new Set();
     ms.forEach(mk=>Object.values(P.months[mk].days).forEach(c=>c&&codes.add(c)));
     $('xMonths').innerHTML='<div class="f"><span>Meses a importar</span>'+ms.map(mk=>{const M=P.months[mk],cs=Object.values(M.days),n=cs.filter(Boolean).length,cnt={};cs.forEach(c=>{if(c)cnt[c]=(cnt[c]||0)+1});
-      return `<label class="vchk" style="margin-bottom:6px"><input type="checkbox" class="xm" value="${mk}" ${n?'checked':''}> <b style="text-transform:capitalize">${MES[M.m]} ${M.y}</b> · ${n} días con turno <small class="muted">${Object.entries(cnt).map(([c,v])=>esc(c)+' '+v).join(' · ')}</small></label>`}).join('')+'</div>';
+      return `<label class="vchk" style="margin-bottom:6px"><input type="checkbox" class="xm" value="${mk}" ${n?'checked':''}> <b style="text-transform:capitalize">${MES[M.m]} ${M.y}</b> · ${n} días con turno <small class="muted">${Object.entries(cnt).map(([c,v])=>esc(c)+' '+v).join(' · ')}</small></label>${(q=>q.t?`<p class="xck${q.ok?'':' no'}">${q.ok?'✓':'⚠️'} ${esc(q.t)}</p>`:'')(xChk(M))}`}).join('')+'</div>';
     $('xMap').innerHTML=codes.size?'<div class="f"><span>Qué turno de la app es cada código</span>'+[...codes].sort().map(c=>{const cur=xShiftFor(c),d=XDEF[c];
       return `<div class="row" style="padding:6px"><span class="chip" style="width:52px;min-height:40px;background:${d?d[2]:'#ddd'};color:${d?d[3]:'#222'}">${esc(c)}</span><div class="t"><select class="xmap" data-c="${esc(c)}" style="width:100%;font-size:16px;padding:8px;border:1px solid var(--mut);border-radius:8px;background:var(--panel)">
         <option value="__new" ${cur==='__new'?'selected':''}>Crear «${esc(d?d[0]:c)}»${d&&d[1]?' ('+String(d[1]).replace('.',',')+' h)':''}</option>${xOpts(c,cur)}<option value="__skip">No importar este código</option></select></div></div>`}).join('')+'</div>':'';
     $('xGo').disabled=false};
+  if((XP.warn||[]).length)$('xWho').insertAdjacentHTML('beforeend','<p class="xck no">⚠️ '+esc(XP.warn.join('. '))+'</p>');
   $('xGo').disabled=true;
   $('xWho').onclick=e=>{const b=e.target.closest('.xwho');if(!b)return;const P=XP.people[b.dataset.ini];$('xPer').value=P.ini;
     $('xWho').hidden=true;$('xRest').hidden=false;$('xSel').innerHTML=`<span>Eres <b>${esc(P.name)}</b> (${esc(P.ini)})</span><button type="button" class="btn alt" id="xChg" style="min-height:36px">Cambiar</button>`;
