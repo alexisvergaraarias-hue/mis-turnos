@@ -49,7 +49,7 @@ def hasta(f,s,p=1):
         time.sleep(p)
     return f()
 def alarma(seg,src,**k):
-    o=dict(t=int(sh('date +%s%3N').strip())+seg*1000,slot='Mañana',title='Turno de mañana',sub='Entras a las 07:45',src=src,snz=1,vib=True,ramp=True,vol=80);o.update(k);return o
+    o=dict(t=int(w.ev('Date.now()'))+seg*1000,slot='Mañana',title='Turno de mañana',sub='Entras a las 07:45',src=src,snz=1,vib=True,ramp=True,vol=80);o.update(k);return o
 tono={'k':'tono','name':'Amanecer','urls':['asset:///www/tonos/amanecer.mp3']}
 print(adb('install','-g','prueba.apk',t=180))
 sh('logcat -c');hasta(lambda:sh('getprop sys.boot_completed').strip()=='1',120);time.sleep(10);vivo('instalada');sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(12);vivo('abierta');w=Web()
