@@ -13,7 +13,9 @@ class Web:
         for _ in range(40):
             m=re.findall(r'webview_devtools_remote_\d+',sh('cat /proc/net/unix'))
             if m:break
-            time.sleep(1)
+            if _ in(12,26):foto('0-arranque');sh(f'am start -n {PK}/.MainActivity')
+            time.sleep(2)
+        if not m:print(sh('logcat -d | grep -iE "misturnos|AndroidRuntime|chromium" | tail -60'));print(top())
         adb('forward','tcp:9333','localabstract:'+m[-1]);import urllib.request
         for _ in range(20):
             try:
@@ -48,7 +50,7 @@ def alarma(seg,src,**k):
     o=dict(t=int(sh('date +%s%3N').strip())+seg*1000,slot='Mañana',title='Turno de mañana',sub='Entras a las 07:45',src=src,snz=1,vib=True,ramp=True,vol=80);o.update(k);return o
 tono={'k':'tono','name':'Amanecer','urls':['asset:///www/tonos/amanecer.mp3']}
 print(adb('install','-g','prueba.apk',t=180))
-sh('logcat -c');sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(12);w=Web()
+sh('logcat -c');hasta(lambda:sh('getprop sys.boot_completed').strip()=='1',120);time.sleep(15);sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(12);w=Web()
 ok('la página arranca con la parte nueva',w.ev('typeof Med+" "+!!document.getElementById("mmBtn")')=='object true',w.ev('typeof Med'))
 inf=json.loads(w.ev('Med.wakeInfo()'));ok('permisos',inf.get('notif') and inf.get('exact') and inf.get('full'),inf)
 w.ev('document.getElementById("mmBtn").click()');time.sleep(2);foto('1-alarma')
