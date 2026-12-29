@@ -86,7 +86,8 @@ public class WakeAct extends Activity {
         t.setTextSize(84);
         t.setTextColor(Color.WHITE);
         t.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        r.addView(t);
+        t.setGravity(Gravity.CENTER);
+        r.addView(t, new LinearLayout.LayoutParams(-1, -2));
         r.addView(text(new java.text.SimpleDateFormat("EEEE, d 'de' MMMM", new java.util.Locale("es", "ES")).format(new java.util.Date()), 18, 0xe0ffffff, false));
         TextView ti = text(o.optString("title", "Despertador"), 27, Color.WHITE, true);
         ti.setPadding(0, dp(26), 0, 0);

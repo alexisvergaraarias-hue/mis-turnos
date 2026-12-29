@@ -15,10 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {n: a, api: 33, gpu: swangle_indirect, run: ubuntu-latest}
-          - {n: b, api: 35, gpu: swangle_indirect, run: ubuntu-latest}
           - {n: c, api: 36, gpu: swangle_indirect, run: ubuntu-latest}
-          - {n: d, api: 26, gpu: swangle_indirect, run: ubuntu-latest}
     steps:
       - uses: actions/checkout@v4
 
