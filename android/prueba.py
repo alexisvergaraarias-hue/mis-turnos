@@ -8,6 +8,8 @@ sh=lambda c:adb('shell',c)
 def ok(n,c,x=''):
     R.append(bool(c));l=('OK  ' if c else 'MAL ')+n+('' if c else '  '+str(x)[:600]);LOG.append(l);print(l,flush=True)
 def foto(n):open(f'capturas/{n}.png','wb').write(adb('exec-out','screencap','-p',b=True))
+def vivo(n):
+    d=adb('devices');print('  [',n,']','emulator-5554\tdevice' in d,flush=True)
 class Web:
     def __init__(s):
         for _ in range(40):
@@ -50,7 +52,7 @@ def alarma(seg,src,**k):
     o=dict(t=int(sh('date +%s%3N').strip())+seg*1000,slot='Mañana',title='Turno de mañana',sub='Entras a las 07:45',src=src,snz=1,vib=True,ramp=True,vol=80);o.update(k);return o
 tono={'k':'tono','name':'Amanecer','urls':['asset:///www/tonos/amanecer.mp3']}
 print(adb('install','-g','prueba.apk',t=180))
-sh('logcat -c');hasta(lambda:sh('getprop sys.boot_completed').strip()=='1',120);time.sleep(15);sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(12);w=Web()
+sh('logcat -c');hasta(lambda:sh('getprop sys.boot_completed').strip()=='1',120);time.sleep(10);vivo('instalada');sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(12);vivo('abierta');w=Web()
 ok('la página arranca con la parte nueva',w.ev('typeof Med+" "+!!document.getElementById("mmBtn")')=='object true',w.ev('typeof Med'))
 inf=json.loads(w.ev('Med.wakeInfo()'));ok('permisos',inf.get('notif') and inf.get('exact') and inf.get('full'),inf)
 w.ev('document.getElementById("mmBtn").click()');time.sleep(2);foto('1-alarma')

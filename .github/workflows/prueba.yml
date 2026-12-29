@@ -9,8 +9,16 @@ permissions:
 
 jobs:
   prueba:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.run }}
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: a, api: 34, gpu: swangle_indirect, run: ubuntu-latest}
+          - {n: b, api: 33, gpu: swiftshader_indirect, run: ubuntu-latest}
+          - {n: c, api: 34, gpu: 'off', run: ubuntu-22.04}
+          - {n: d, api: 35, gpu: swiftshader_indirect, run: ubuntu-22.04}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,14 +43,13 @@ jobs:
         if: hashFiles('android/prueba.py') != ''
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
           cores: 4
-          emulator-build: 12414864
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -no-boot-anim -camera-back none
           script: python3 android/prueba.py
 
       - name: Guardar capturas
@@ -51,6 +58,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -d capturas ] || exit 0
-          cd capturas && git init -q && git checkout -q -b capturas && git add -A
+          cd capturas && git init -q && git checkout -q -b capturas-${{ matrix.n }} && git add -A
           git -c user.name=prueba -c user.email=prueba@users.noreply.github.com commit -qm "Capturas" || exit 0
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" capturas
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" capturas-${{ matrix.n }}
