@@ -1,0 +1,63 @@
+OK  la página arranca con la parte nueva
+OK  permisos
+OK  Android tiene la alarma puesta
+OK  pantalla apagada
+OK  suena sola con el móvil bloqueado
+OK  enciende la pantalla y se ve
+OK  hay sonido por el canal de alarma
+OK  textos
+OK  posponer
+OK  se calla
+OK  vuelve a sonar al minuto
+OK  parar
+OK  con la emisora caída suena el tono
+OK  y lo explica
+OK  sigue puesta tras reiniciar
+OK  emisoras cargadas de internet
+OK  suenan emisoras reales
+OK  sigue sonando fuera de la app
+OK  parar la radio
+OK  canales cargados
+OK  se ve algún canal real
+OK  sin cierres inesperados
+22 / 22
+12-29 08:04:41.775  3576  3576 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:04:41.780  3576  3576 I AndroidRuntime: Using default boot image
+12-29 08:04:41.780  3576  3576 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:04:41.927  3576  3576 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-29 08:04:42.705  3576  3576 I AndroidRuntime: VM exiting with result code 0.
+12-29 08:05:39.536  4526  4526 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:05:39.548  4526  4526 I AndroidRuntime: Using default boot image
+12-29 08:05:39.548  4526  4526 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:05:39.729  4526  4526 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:05:40.766  4526  4526 D AndroidRuntime: Shutting down VM
+12-29 08:05:41.676  4555  4555 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:05:41.680  4555  4555 I AndroidRuntime: Using default boot image
+12-29 08:05:41.680  4555  4555 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:05:41.778  4555  4555 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:05:42.821  4555  4555 D AndroidRuntime: Shutting down VM
+12-29 08:05:43.795  4577  4577 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:05:43.805  4577  4577 I AndroidRuntime: Using default boot image
+12-29 08:05:43.805  4577  4577 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:05:43.905  4577  4577 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:05:44.932  4577  4577 D AndroidRuntime: Shutting down VM
+12-29 08:05:45.844  4610  4610 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:05:45.848  4610  4610 I AndroidRuntime: Using default boot image
+12-29 08:05:45.848  4610  4610 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:05:45.945  4610  4610 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:05:46.971  4610  4610 D AndroidRuntime: Shutting down VM
+12-29 08:06:52.215  4931  4931 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:06:52.221  4931  4931 I AndroidRuntime: Using default boot image
+12-29 08:06:52.221  4931  4931 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:06:52.328  4931  4931 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:06:53.364  4931  4931 D AndroidRuntime: Shutting down VM
+12-29 08:06:56.552  4970  4970 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:06:56.559  4970  4970 I AndroidRuntime: Using default boot image
+12-29 08:06:56.559  4970  4970 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:06:56.692  4970  4970 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-29 08:06:56.729  4970  4970 I AndroidRuntime: VM exiting with result code 0.
+12-29 08:07:20.428  5084  5084 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 08:07:20.432  5084  5084 I AndroidRuntime: Using default boot image
+12-29 08:07:20.432  5084  5084 I AndroidRuntime: Leaving lock profiling enabled
+12-29 08:07:20.536  5084  5084 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 08:07:21.555  5084  5084 D AndroidRuntime: Shutting down VM
