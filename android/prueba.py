@@ -68,8 +68,8 @@ ok('con la emisora caída suena el tono',hasta(lambda:svc('WakeSvc'),40) and has
 w.ev('Med.wakeSet('+json.dumps(json.dumps([alarma(3000,tono)]))+')');adb('root');time.sleep(4);sh(f'am broadcast -a android.intent.action.BOOT_COMPLETED -p {PK}');time.sleep(2);ok('sigue puesta tras reiniciar',PK in sh("dumpsys alarm | grep -A2 -i 'next alarm clock' | head; dumpsys alarm | grep DESPERTAR | head -2") or 'DESPERTAR' in sh('dumpsys alarm'))
 # 4. radio de verdad
 sh(f'monkey -p {PK} -c android.intent.category.LAUNCHER 1');time.sleep(3);w=Web()
-w.ev('document.getElementById("mmBtn").click()');w.ev('document.querySelector("#vMed")||document.getElementById("mmBtn").click()');time.sleep(1);w.ev('document.querySelector("[data-mm=radio]").click()')
-hasta(lambda:w.ev('document.querySelectorAll(".mm-r").length')>0,60,2);w.ev('document.querySelector("[data-sec=\\"España\\"]").click()');time.sleep(3);n=w.ev('document.querySelectorAll(".mm-r").length');ok('emisoras cargadas de internet',n>8,n);print(w.ev('document.querySelector(".mm-b").innerText').replace('\n',' ')[:500]);foto('4-radio')
+w.ev('document.getElementById("vMed").hidden&&document.getElementById("mmBtn").click()');time.sleep(1);w.ev('document.querySelector("[data-mm=radio]").click()')
+hasta(lambda:w.ev('document.querySelectorAll(".mm-r").length')>0,60,2);w.ev('document.querySelector("[data-sec=\\"España\\"]").click()');time.sleep(3);n=w.ev('document.querySelectorAll(".mm-r").length');ok('emisoras cargadas de internet',n>8,n);print(str(w.ev('document.querySelector(".mm-b").innerText')).replace('\n',' ')[:500]);foto('4-radio')
 buenas=0
 for i in range(min(8,n or 0)):
     nm=w.ev(f'document.querySelectorAll(".mm-p b")[{i}].textContent');w.ev(f'document.querySelectorAll(".mm-p")[{i}].click()')
