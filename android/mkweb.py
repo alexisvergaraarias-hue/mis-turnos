@@ -23,6 +23,6 @@ rep("renderPal();render();wxLoad();", extra+"renderPal();render();nativeSched();
 # reprogramar avisos tras cada guardado
 rep("function save(mk){\n  persist();if(bkHas())","function save(mk){\n  clearTimeout(window.__nt);window.__nt=setTimeout(()=>{try{nativeSched()}catch(e){}},300);\n  persist();if(bkHas())")
 # textos de ajustes en Android
-s=s.replace('<script>\n{','<script>window.__APPV={code:79,name:"6.1"};</script>\n<script>\n{',1)
+s=s.replace('<script>\n{','<script>window.__APPV={code:80,name:"6.2"};</script>\n<script>\n{',1)
 open('app/assets/www/index.html','w').write(s)
 print('ok')
