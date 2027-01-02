@@ -14,7 +14,7 @@ packageInfo:
   renameManifestPackage: null
 versionInfo:
   versionCode: 87
-  versionName: '6.9'
+  versionName: "6.9"
 resourcesAreCompressed: false
 sharedLibrary: false
 sparseResources: false
